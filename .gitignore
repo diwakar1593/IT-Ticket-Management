@@ -1,0 +1,37 @@
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven
+backend/target/
+.mvn/timing.properties
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Operating System
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
