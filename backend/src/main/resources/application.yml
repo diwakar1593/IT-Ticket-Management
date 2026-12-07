@@ -1,12 +1,24 @@
-
 spring:
+  # Load the project root .env file during local development.
+  # Works when Maven is run from either the project root or backend folder.
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+
   application:
     name: it-ticket-backend
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://127.0.0.1:6000/it_ticket_db}?options=-c%20TimeZone%3DAsia%2FKolkata
-    username: ${DB_USERNAME:it_ticket_user}
-    password: ${DB_PASSWORD}
+    # Local PostgreSQL uses host port 6000.
+    # DB_URL can override this when deploying to another environment.
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:6000/it_ticket_db}
+    
+    username: ${DB_USERNAME:${POSTGRES_USER:it_ticket_user}}
+
+    # DB_PASSWORD takes priority; otherwise use POSTGRES_PASSWORD from .env.
+    password: ${DB_PASSWORD:${POSTGRES_PASSWORD}}
+
     driver-class-name: org.postgresql.Driver
 
     hikari:
@@ -30,7 +42,7 @@ spring:
     clean-disabled: true
 
 server:
-  port: 8080
+  port: 9090
 
 management:
   endpoints:
