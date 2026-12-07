@@ -87,4 +87,25 @@ public class TicketHistory {
     public OffsetDateTime getChangedAt() {
         return changedAt;
     }
+
+    /**
+     * Creates a ticket history record.
+     */
+    public static TicketHistory create(
+            Ticket ticket,
+            AppUser changedBy,
+            String fieldName,
+            String oldValue,
+            String newValue) {
+
+        TicketHistory history = new TicketHistory();
+
+        history.setTicket(ticket);
+        history.setChangedBy(changedBy);
+        history.setFieldName(fieldName);
+        history.setOldValue(oldValue);
+        history.setNewValue(newValue);
+
+        return history;
+    }
 }

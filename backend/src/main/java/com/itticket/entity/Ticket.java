@@ -21,13 +21,7 @@ public class Ticket {
     // Generated automatically by PostgreSQL identity column.
     // Never provide this value when inserting a ticket.
     @Generated(event = EventType.INSERT)
-    @Column(
-        name = "ticket_number",
-        nullable = false,
-        unique = true,
-        insertable = false,
-        updatable = false
-    )
+    @Column(name = "ticket_number", nullable = false, unique = true, insertable = false, updatable = false)
     private Long ticketNumber;
 
     @Column(name = "title", nullable = false, length = 200)
@@ -181,5 +175,33 @@ public class Ticket {
 
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * Creates a new ticket entity.
+     *
+     * The protected constructor remains available for JPA.
+     * This factory method is used by the application service.
+     */
+    public static Ticket create(
+            String title,
+            String description,
+            AppUser requester,
+            TicketCategory category,
+            TicketPriority priority,
+            TicketStatus status,
+            OffsetDateTime dueAt) {
+
+        Ticket ticket = new Ticket();
+
+        ticket.setTitle(title);
+        ticket.setDescription(description);
+        ticket.setRequester(requester);
+        ticket.setCategory(category);
+        ticket.setPriority(priority);
+        ticket.setStatus(status);
+        ticket.setDueAt(dueAt);
+
+        return ticket;
     }
 }
