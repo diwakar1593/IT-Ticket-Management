@@ -26,7 +26,11 @@ import static org.mockito.Mockito.when;
  * Real PostgreSQL database and JPA repositories are used.
  * Only TicketHistoryRepository is mocked to simulate a failure.
  */
-@SpringBootTest
+@SpringBootTest(properties = {
+    "app.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+    "app.jwt.expiration-ms=900000",
+    "app.jwt.issuer=it-ticket-management"
+})
 class TicketTransactionIntegrationTest {
 
     @Autowired

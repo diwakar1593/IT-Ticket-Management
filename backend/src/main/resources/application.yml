@@ -63,3 +63,10 @@ info:
     name: Enterprise IT Ticket Management System
     description: IT Support Ticket Management Backend
     version: 0.0.1
+
+# JWT configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:900000}
+    issuer: ${JWT_ISSUER:it-ticket-management}
