@@ -48,369 +48,394 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class TicketServiceTest {
 
-    @Mock
-    private TicketRepository ticketRepository;
+        @Mock
+        private TicketRepository ticketRepository;
 
-    @Mock
-    private AppUserRepository appUserRepository;
+        @Mock
+        private AppUserRepository appUserRepository;
 
-    @Mock
-    private TicketCategoryRepository categoryRepository;
+        @Mock
+        private TicketCategoryRepository categoryRepository;
 
-    @Mock
-    private TicketPriorityRepository priorityRepository;
+        @Mock
+        private TicketPriorityRepository priorityRepository;
 
-    @Mock
-    private TicketStatusRepository statusRepository;
+        @Mock
+        private TicketStatusRepository statusRepository;
 
-    @Mock
-    private TicketHistoryRepository historyRepository;
+        @Mock
+        private TicketHistoryRepository historyRepository;
 
-    @Mock
-    private TicketResponseMapper ticketResponseMapper;
+        @Mock
+        private TicketResponseMapper ticketResponseMapper;
 
-    @Mock
-    private AppUser requester;
+        @Mock
+        private AppUser requester;
 
-    @Mock
-    private TicketCategory category;
+        @Mock
+        private TicketCategory category;
 
-    @Mock
-    private TicketPriority priority;
+        @Mock
+        private TicketPriority priority;
 
-    @Mock
-    private TicketStatus initialStatus;
+        @Mock
+        private TicketStatus initialStatus;
 
-    @Mock
-    private Ticket savedTicket;
+        @Mock
+        private Ticket savedTicket;
 
-    @InjectMocks
-    private TicketService ticketService;
+        @InjectMocks
+        private TicketService ticketService;
 
-    private UUID requesterId;
-    private UUID categoryId;
-    private UUID priorityId;
+        private UUID requesterId;
+        private UUID categoryId;
+        private UUID priorityId;
 
-    private TicketCreateRequest request;
+        private TicketCreateRequest request;
 
-    @BeforeEach
-    void setUp() {
+        @BeforeEach
+        void setUp() {
 
-        requesterId = UUID.randomUUID();
-        categoryId = UUID.randomUUID();
-        priorityId = UUID.randomUUID();
+                requesterId = UUID.randomUUID();
+                categoryId = UUID.randomUUID();
+                priorityId = UUID.randomUUID();
 
-        request = new TicketCreateRequest();
+                request = new TicketCreateRequest();
 
-        request.setTitle("Unable to access email");
-        request.setDescription(
-                "I am unable to access my corporate email account.");
-        request.setCategoryId(categoryId);
-        request.setPriorityId(priorityId);
-    }
+                request.setTitle("Unable to access email");
+                request.setDescription(
+                                "I am unable to access my corporate email account.");
+                request.setCategoryId(categoryId);
+                request.setPriorityId(priorityId);
+        }
 
-    /**
-     * Prepares all dependencies for a valid ticket creation.
-     */
-    private void prepareValidDependencies() {
+        /**
+         * Prepares all dependencies for a valid ticket creation.
+         */
+        private void prepareValidDependencies() {
 
-        when(appUserRepository.findById(requesterId))
-                .thenReturn(Optional.of(requester));
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.of(requester));
 
-        when(categoryRepository.findById(categoryId))
-                .thenReturn(Optional.of(category));
+                when(categoryRepository.findById(categoryId))
+                                .thenReturn(Optional.of(category));
 
-        when(category.getActive()).thenReturn(true);
+                when(category.getActive()).thenReturn(true);
 
-        when(priorityRepository.findById(priorityId))
-                .thenReturn(Optional.of(priority));
+                when(priorityRepository.findById(priorityId))
+                                .thenReturn(Optional.of(priority));
 
-        when(statusRepository.findByCode("NEW"))
-                .thenReturn(Optional.of(initialStatus));
+                when(statusRepository.findByCode("NEW"))
+                                .thenReturn(Optional.of(initialStatus));
 
-        when(ticketRepository.save(any(Ticket.class)))
-                .thenReturn(savedTicket);
-    }
+                when(ticketRepository.saveAndFlush(any(Ticket.class)))
+                                .thenReturn(savedTicket);
+        }
 
-    /**
-     * Test 1:
-     * Valid ticket creation should save the ticket and history.
-     */
-    @Test
-    void shouldCreateTicketSuccessfully() {
+        /**
+         * Test 1:
+         * Valid ticket creation should save the ticket and history.
+         */
+        @Test
+        void shouldCreateTicketSuccessfully() {
 
-        prepareValidDependencies();
+                prepareValidDependencies();
 
-        TicketResponse response = ticketService.createTicket(request, requesterId);
+                // Execute ticket creation.
+                TicketResponse response = ticketService.createTicket(request, requesterId);
 
-        assertNull(response);
+                // The mocked mapper returns null by default.
+                assertNull(response);
 
-        verify(ticketRepository, times(1))
-                .save(any(Ticket.class));
+                // Verify that the ticket was saved and flushed.
+                verify(ticketRepository).saveAndFlush(any(Ticket.class));
+
+                // Verify that ticket history was saved.
+                verify(historyRepository, times(1))
+                                .save(any(TicketHistory.class));
+
+                // Verify that the saved ticket was passed to the response mapper.
+                verify(ticketResponseMapper, times(1))
+                                .toResponse(savedTicket);
+        }
+
+        /**
+         * Test 2:
+         * Missing requester should throw ResourceNotFoundException.
+         */
+        @Test
+        void shouldThrowExceptionWhenRequesterNotFound() {
 
-        verify(historyRepository, times(1))
-                .save(any(TicketHistory.class));
-
-        verify(ticketResponseMapper, times(1))
-                .toResponse(savedTicket);
-    }
-
-    /**
-     * Test 2:
-     * Missing requester should throw ResourceNotFoundException.
-     */
-    @Test
-    void shouldThrowExceptionWhenRequesterNotFound() {
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.empty());
 
-        when(appUserRepository.findById(requesterId))
-                .thenReturn(Optional.empty());
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> ticketService.createTicket(request, requesterId));
 
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> ticketService.createTicket(request, requesterId));
+                verify(ticketRepository, never())
+                                .save(any(Ticket.class));
 
-        verify(ticketRepository, never())
-                .save(any(Ticket.class));
+                verify(historyRepository, never())
+                                .save(any(TicketHistory.class));
+        }
 
-        verify(historyRepository, never())
-                .save(any(TicketHistory.class));
-    }
+        /**
+         * Test 3:
+         * Missing category should throw ResourceNotFoundException.
+         */
+        @Test
+        void shouldThrowExceptionWhenCategoryNotFound() {
+
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.of(requester));
+
+                when(categoryRepository.findById(categoryId))
+                                .thenReturn(Optional.empty());
+
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> ticketService.createTicket(request, requesterId));
 
-    /**
-     * Test 3:
-     * Missing category should throw ResourceNotFoundException.
-     */
-    @Test
-    void shouldThrowExceptionWhenCategoryNotFound() {
-
-        when(appUserRepository.findById(requesterId))
-                .thenReturn(Optional.of(requester));
-
-        when(categoryRepository.findById(categoryId))
-                .thenReturn(Optional.empty());
+                verify(ticketRepository, never())
+                                .save(any(Ticket.class));
+        }
 
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> ticketService.createTicket(request, requesterId));
+        /**
+         * Test 4:
+         * Inactive category should throw BusinessException.
+         */
+        @Test
+        void shouldThrowExceptionWhenCategoryIsInactive() {
 
-        verify(ticketRepository, never())
-                .save(any(Ticket.class));
-    }
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.of(requester));
 
-    /**
-     * Test 4:
-     * Inactive category should throw BusinessException.
-     */
-    @Test
-    void shouldThrowExceptionWhenCategoryIsInactive() {
+                when(categoryRepository.findById(categoryId))
+                                .thenReturn(Optional.of(category));
 
-        when(appUserRepository.findById(requesterId))
-                .thenReturn(Optional.of(requester));
+                when(category.getActive()).thenReturn(false);
 
-        when(categoryRepository.findById(categoryId))
-                .thenReturn(Optional.of(category));
-
-        when(category.getActive()).thenReturn(false);
+                assertThrows(
+                                BusinessException.class,
+                                () -> ticketService.createTicket(request, requesterId));
 
-        assertThrows(
-                BusinessException.class,
-                () -> ticketService.createTicket(request, requesterId));
+                verify(ticketRepository, never())
+                                .save(any(Ticket.class));
+        }
 
-        verify(ticketRepository, never())
-                .save(any(Ticket.class));
-    }
+        /**
+         * Test 5:
+         * Missing priority should throw ResourceNotFoundException.
+         */
+        @Test
+        void shouldThrowExceptionWhenPriorityNotFound() {
 
-    /**
-     * Test 5:
-     * Missing priority should throw ResourceNotFoundException.
-     */
-    @Test
-    void shouldThrowExceptionWhenPriorityNotFound() {
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.of(requester));
+
+                when(categoryRepository.findById(categoryId))
+                                .thenReturn(Optional.of(category));
 
-        when(appUserRepository.findById(requesterId))
-                .thenReturn(Optional.of(requester));
+                when(category.getActive()).thenReturn(true);
 
-        when(categoryRepository.findById(categoryId))
-                .thenReturn(Optional.of(category));
+                when(priorityRepository.findById(priorityId))
+                                .thenReturn(Optional.empty());
 
-        when(category.getActive()).thenReturn(true);
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> ticketService.createTicket(request, requesterId));
 
-        when(priorityRepository.findById(priorityId))
-                .thenReturn(Optional.empty());
+                verify(ticketRepository, never())
+                                .save(any(Ticket.class));
+        }
 
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> ticketService.createTicket(request, requesterId));
+        /**
+         * Test 6:
+         * Missing NEW status should throw ResourceNotFoundException.
+         */
+        @Test
+        void shouldThrowExceptionWhenNewStatusNotFound() {
 
-        verify(ticketRepository, never())
-                .save(any(Ticket.class));
-    }
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.of(requester));
 
-    /**
-     * Test 6:
-     * Missing NEW status should throw ResourceNotFoundException.
-     */
-    @Test
-    void shouldThrowExceptionWhenNewStatusNotFound() {
+                when(categoryRepository.findById(categoryId))
+                                .thenReturn(Optional.of(category));
 
-        when(appUserRepository.findById(requesterId))
-                .thenReturn(Optional.of(requester));
+                when(category.getActive()).thenReturn(true);
 
-        when(categoryRepository.findById(categoryId))
-                .thenReturn(Optional.of(category));
+                when(priorityRepository.findById(priorityId))
+                                .thenReturn(Optional.of(priority));
 
-        when(category.getActive()).thenReturn(true);
+                when(statusRepository.findByCode("NEW"))
+                                .thenReturn(Optional.empty());
 
-        when(priorityRepository.findById(priorityId))
-                .thenReturn(Optional.of(priority));
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> ticketService.createTicket(request, requesterId));
 
-        when(statusRepository.findByCode("NEW"))
-                .thenReturn(Optional.empty());
+                verify(ticketRepository, never())
+                                .save(any(Ticket.class));
+        }
 
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> ticketService.createTicket(request, requesterId));
+        /**
+         * Test 7:
+         * History persistence failure should propagate the exception.
+         *
+         * Note: Actual database rollback is verified separately
+         * through a Spring integration test.
+         */
+        @Test
+        void shouldPropagateExceptionWhenHistorySaveFails() {
 
-        verify(ticketRepository, never())
-                .save(any(Ticket.class));
-    }
+                // Prepare dependencies required before ticket persistence.
+                when(appUserRepository.findById(requesterId))
+                                .thenReturn(Optional.of(requester));
 
-    /**
-     * Test 7:
-     * History persistence failure should propagate the exception.
-     *
-     * Note: Actual database rollback is verified separately
-     * through a Spring integration test.
-     */
-    @Test
-    void shouldPropagateExceptionWhenHistorySaveFails() {
+                when(categoryRepository.findById(categoryId))
+                                .thenReturn(Optional.of(category));
 
-        prepareValidDependencies();
+                when(category.getActive()).thenReturn(true);
 
-        when(historyRepository.save(any(TicketHistory.class)))
-                .thenThrow(new RuntimeException("History save failed"));
+                when(priorityRepository.findById(priorityId))
+                                .thenReturn(Optional.of(priority));
 
-        assertThrows(
-                RuntimeException.class,
-                () -> ticketService.createTicket(request, requesterId));
+                when(statusRepository.findByCode("NEW"))
+                                .thenReturn(Optional.of(initialStatus));
 
-        verify(ticketRepository, times(1))
-                .save(any(Ticket.class));
+                // Save the ticket successfully.
+                when(ticketRepository.saveAndFlush(any(Ticket.class)))
+                                .thenReturn(savedTicket);
 
-        verify(historyRepository, times(1))
-                .save(any(TicketHistory.class));
+                // Simulate history persistence failure.
+                when(historyRepository.save(any(TicketHistory.class)))
+                                .thenThrow(new RuntimeException("History save failed"));
 
-        verify(ticketResponseMapper, never())
-                .toResponse(any(Ticket.class));
-    }
+                // Verify that the exception propagates.
+                assertThrows(
+                                RuntimeException.class,
+                                () -> ticketService.createTicket(request, requesterId));
 
-    /**
-     * Test 8:
-     * Existing ticket should be returned successfully.
-     */
-    @Test
-    void shouldRetrieveTicketSuccessfully() {
+                // Ticket persistence happens before history persistence.
+                verify(ticketRepository).saveAndFlush(any(Ticket.class));
 
-        UUID ticketId = UUID.randomUUID();
+                // Verify that history saving was attempted.
+                verify(historyRepository, times(1))
+                                .save(any(TicketHistory.class));
 
-        when(ticketRepository.findById(ticketId))
-                .thenReturn(Optional.of(savedTicket));
+                // Mapper should not execute after history persistence fails.
+                verify(ticketResponseMapper, never())
+                                .toResponse(any(Ticket.class));
+        }
 
-        TicketResponse response = ticketService.getTicketById(ticketId);
+        /**
+         * Test 8:
+         * Existing ticket should be returned successfully.
+         */
+        @Test
+        void shouldRetrieveTicketSuccessfully() {
 
-        // Mapper is mocked and returns null by default.
-        assertNull(response);
+                UUID ticketId = UUID.randomUUID();
 
-        verify(ticketRepository, times(1))
-                .findById(ticketId);
+                when(ticketRepository.findById(ticketId))
+                                .thenReturn(Optional.of(savedTicket));
 
-        verify(ticketResponseMapper, times(1))
-                .toResponse(savedTicket);
-    }
+                TicketResponse response = ticketService.getTicketById(ticketId);
 
-    /**
-     * Test 9:
-     * Missing ticket should throw ResourceNotFoundException.
-     */
-    @Test
-    void shouldThrowExceptionWhenTicketNotFound() {
+                // Mapper is mocked and returns null by default.
+                assertNull(response);
 
-        UUID ticketId = UUID.randomUUID();
+                verify(ticketRepository, times(1))
+                                .findById(ticketId);
 
-        when(ticketRepository.findById(ticketId))
-                .thenReturn(Optional.empty());
+                verify(ticketResponseMapper, times(1))
+                                .toResponse(savedTicket);
+        }
 
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> ticketService.getTicketById(ticketId));
+        /**
+         * Test 9:
+         * Missing ticket should throw ResourceNotFoundException.
+         */
+        @Test
+        void shouldThrowExceptionWhenTicketNotFound() {
 
-        verify(ticketRepository, times(1))
-                .findById(ticketId);
+                UUID ticketId = UUID.randomUUID();
 
-        verify(ticketResponseMapper, never())
-                .toResponse(any(Ticket.class));
-    }
+                when(ticketRepository.findById(ticketId))
+                                .thenReturn(Optional.empty());
 
-    /**
-     * Test 10:
-     * Tickets should be returned as a paginated summary response.
-     */
-    @Test
-    void shouldRetrieveTicketsWithPagination() {
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> ticketService.getTicketById(ticketId));
 
-        Pageable pageable = PageRequest.of(0, 10);
+                verify(ticketRepository, times(1))
+                                .findById(ticketId);
 
-        List<Ticket> tickets = List.of(savedTicket);
+                verify(ticketResponseMapper, never())
+                                .toResponse(any(Ticket.class));
+        }
 
-        Page<Ticket> ticketPage = new PageImpl<>(
-                tickets,
-                pageable,
-                1);
+        /**
+         * Test 10:
+         * Tickets should be returned as a paginated summary response.
+         */
+        @Test
+        void shouldRetrieveTicketsWithPagination() {
 
-        when(ticketRepository.findAll(pageable))
-                .thenReturn(ticketPage);
+                Pageable pageable = PageRequest.of(0, 10);
 
-        Page<TicketSummaryResponse> response = ticketService.getTickets(pageable);
+                List<Ticket> tickets = List.of(savedTicket);
 
-        assertNotNull(response);
-        assertEquals(1, response.getTotalElements());
-        assertEquals(1, response.getTotalPages());
-        assertEquals(1, response.getContent().size());
+                Page<Ticket> ticketPage = new PageImpl<>(
+                                tickets,
+                                pageable,
+                                1);
 
-        verify(ticketRepository, times(1))
-                .findAll(pageable);
+                when(ticketRepository.findAll(pageable))
+                                .thenReturn(ticketPage);
 
-        verify(ticketResponseMapper, times(1))
-                .toSummaryResponse(savedTicket);
-    }
+                Page<TicketSummaryResponse> response = ticketService.getTickets(pageable);
 
-    /**
-     * Test 11:
-     * Empty database results should return an empty page.
-     */
-    @Test
-    void shouldReturnEmptyPageWhenNoTicketsExist() {
+                assertNotNull(response);
+                assertEquals(1, response.getTotalElements());
+                assertEquals(1, response.getTotalPages());
+                assertEquals(1, response.getContent().size());
 
-        Pageable pageable = PageRequest.of(0, 10);
+                verify(ticketRepository, times(1))
+                                .findAll(pageable);
 
-        Page<Ticket> emptyPage = new PageImpl<>(
-                List.of(),
-                pageable,
-                0);
+                verify(ticketResponseMapper, times(1))
+                                .toSummaryResponse(savedTicket);
+        }
 
-        when(ticketRepository.findAll(pageable))
-                .thenReturn(emptyPage);
+        /**
+         * Test 11:
+         * Empty database results should return an empty page.
+         */
+        @Test
+        void shouldReturnEmptyPageWhenNoTicketsExist() {
 
-        Page<TicketSummaryResponse> response = ticketService.getTickets(pageable);
+                Pageable pageable = PageRequest.of(0, 10);
 
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-        assertEquals(0, response.getTotalElements());
+                Page<Ticket> emptyPage = new PageImpl<>(
+                                List.of(),
+                                pageable,
+                                0);
 
-        verify(ticketRepository, times(1))
-                .findAll(pageable);
+                when(ticketRepository.findAll(pageable))
+                                .thenReturn(emptyPage);
 
-        verify(ticketResponseMapper, never())
-                .toSummaryResponse(any(Ticket.class));
-    }
+                Page<TicketSummaryResponse> response = ticketService.getTickets(pageable);
+
+                assertNotNull(response);
+                assertTrue(response.isEmpty());
+                assertEquals(0, response.getTotalElements());
+
+                verify(ticketRepository, times(1))
+                                .findAll(pageable);
+
+                verify(ticketResponseMapper, never())
+                                .toSummaryResponse(any(Ticket.class));
+        }
 }

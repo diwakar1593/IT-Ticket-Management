@@ -3,10 +3,9 @@ package com.itticket.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
-
 import java.time.OffsetDateTime;
 import java.util.UUID;
 

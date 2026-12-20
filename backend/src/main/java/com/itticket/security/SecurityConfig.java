@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 @EnableMethodSecurity
@@ -32,8 +34,7 @@ public class SecurityConfig {
             CustomUserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder) {
 
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 
         provider.setPasswordEncoder(passwordEncoder);
 
@@ -51,43 +52,44 @@ public class SecurityConfig {
     // Configure which API endpoints require authentication.
     @Bean
     public SecurityFilterChain securityFilterChain(
-        HttpSecurity http,
-        AuthenticationProvider authenticationProvider,
-        JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+            HttpSecurity http,
+            AuthenticationProvider authenticationProvider,
+            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
 
         http
-            // REST APIs will use JWT, not browser sessions.
-            .csrf(csrf -> csrf.disable())
+                // REST APIs will use JWT, not browser sessions.
+                .csrf(csrf -> csrf.disable())
 
-            .sessionManagement(session ->
-                    session.sessionCreationPolicy(
-                            SessionCreationPolicy.STATELESS
-                    )
-            )
+                .sessionManagement(session -> session.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS))
 
-            // Register database-backed authentication.
-            .authenticationProvider(authenticationProvider)
+                // Return 401 Unauthorized for unauthenticated requests.
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
-            // Register the JWT authentication filter.
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // Register database-backed authentication.
+                .authenticationProvider(authenticationProvider)
 
-            .authorizeHttpRequests(auth -> auth
+                // Register the JWT authentication filter.
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 
-                    // Authentication endpoints will be public.
-                    .requestMatchers("/api/v1/auth/**").permitAll()
+                .authorizeHttpRequests(auth -> auth
 
-                    // Health monitoring remains publicly accessible.
-                    .requestMatchers("/actuator/health").permitAll()
+                        // Authentication endpoints will be public.
+                        .requestMatchers("/api/v1/auth/**").permitAll()
 
-                    // Swagger documentation.
-                    .requestMatchers(
-                            "/swagger-ui/**",
-                            "/v3/api-docs/**"
-                    ).permitAll()
+                        // Health monitoring remains publicly accessible.
+                        .requestMatchers("/actuator/health").permitAll()
 
-                    // All other endpoints require authentication.
-                    .anyRequest().authenticated()
-            );
+                        // Swagger documentation.
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**")
+                        .permitAll()
+
+                        // All other endpoints require authentication.
+                        .anyRequest().authenticated());
 
         return http.build();
     }
