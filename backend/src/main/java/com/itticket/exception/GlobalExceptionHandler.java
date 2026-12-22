@@ -6,6 +6,7 @@ import com.itticket.dto.response.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.web.server.ResponseStatusException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.security.core.AuthenticationException;
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
@@ -150,6 +151,45 @@ public class GlobalExceptionHandler {
                 return buildResponse(
                                 HttpStatus.BAD_REQUEST,
                                 "Invalid value for parameter: " + exception.getName(),
+                                request.getRequestURI(),
+                                Map.of());
+        }
+
+        /**
+         * Handles authorization failures.
+         * HTTP 403 - FORBIDDEN
+         *
+         * The user is authenticated but does not have
+         * sufficient permissions to perform the operation.
+         */
+        @ExceptionHandler(AccessDeniedException.class)
+        public ResponseEntity<ApiErrorResponse> handleAccessDeniedException(
+                        AccessDeniedException exception,
+                        HttpServletRequest request) {
+
+                return buildResponse(
+                                HttpStatus.FORBIDDEN,
+                                "You do not have permission to perform this operation",
+                                request.getRequestURI(),
+                                Map.of());
+        }
+
+        /**
+         * Handles exceptions carrying an explicit HTTP status.
+         * Preserves the status specified by the controller.
+         */
+        @ExceptionHandler(ResponseStatusException.class)
+        public ResponseEntity<ApiErrorResponse> handleResponseStatusException(
+                        ResponseStatusException exception,
+                        HttpServletRequest request) {
+
+                HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
+
+                return buildResponse(
+                                status,
+                                exception.getReason() != null
+                                                ? exception.getReason()
+                                                : status.getReasonPhrase(),
                                 request.getRequestURI(),
                                 Map.of());
         }
