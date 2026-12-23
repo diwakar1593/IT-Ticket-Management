@@ -76,4 +76,18 @@ public class TicketComment {
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
+
+    public static TicketComment create(
+            Ticket ticket,
+            AppUser author,
+            String commentText,
+            boolean internal) {
+
+        TicketComment comment = new TicketComment();
+        comment.setTicket(ticket);
+        comment.setAuthor(author);
+        comment.setCommentText(commentText);
+        comment.setInternal(internal);
+        return comment;
+    }
 }

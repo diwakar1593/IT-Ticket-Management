@@ -88,4 +88,19 @@ public class TicketAssignment {
     public void setNote(String note) {
         this.note = note;
     }
+
+    public static TicketAssignment create(
+            Ticket ticket,
+            AppUser assignedTo,
+            AppUser assignedBy,
+            String note) {
+        TicketAssignment assignment = new TicketAssignment();
+
+        assignment.setTicket(ticket);
+        assignment.setAssignedTo(assignedTo);
+        assignment.setAssignedBy(assignedBy);
+        assignment.setNote(note);
+
+        return assignment;
+    }
 }

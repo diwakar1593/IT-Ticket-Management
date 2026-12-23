@@ -10,6 +10,7 @@ import com.itticket.entity.TicketCategory;
 import com.itticket.entity.TicketHistory;
 import com.itticket.entity.TicketPriority;
 import com.itticket.entity.TicketStatus;
+import com.itticket.enums.UserRole;
 import com.itticket.exception.BusinessException;
 import com.itticket.exception.ResourceNotFoundException;
 import com.itticket.mapper.TicketResponseMapper;
@@ -21,7 +22,6 @@ import com.itticket.repository.TicketRepository;
 import com.itticket.repository.TicketStatusRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.itticket.dto.response.TicketSummaryResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +40,7 @@ public class TicketService {
         private final TicketStatusRepository statusRepository;
         private final TicketHistoryRepository historyRepository;
         private final TicketResponseMapper ticketResponseMapper;
+        private final TicketAccessService accessService;
 
         /**
          * Constructor-based dependency injection.
@@ -51,7 +52,8 @@ public class TicketService {
                         TicketPriorityRepository priorityRepository,
                         TicketStatusRepository statusRepository,
                         TicketHistoryRepository historyRepository,
-                        TicketResponseMapper ticketResponseMapper) {
+                        TicketResponseMapper ticketResponseMapper,
+                        TicketAccessService accessService) {
 
                 this.ticketRepository = ticketRepository;
                 this.appUserRepository = appUserRepository;
@@ -60,6 +62,7 @@ public class TicketService {
                 this.statusRepository = statusRepository;
                 this.historyRepository = historyRepository;
                 this.ticketResponseMapper = ticketResponseMapper;
+                this.accessService = accessService;
         }
 
         /**
@@ -143,10 +146,7 @@ public class TicketService {
         @Transactional(readOnly = true)
         public TicketResponse getTicketById(UUID ticketId) {
 
-                // Find the ticket in the database.
-                Ticket ticket = ticketRepository.findById(ticketId)
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Ticket not found: " + ticketId));
+                Ticket ticket = accessService.getAccessibleTicket(ticketId);
 
                 // Convert entity into response DTO.
                 return ticketResponseMapper.toResponse(ticket);
@@ -161,8 +161,19 @@ public class TicketService {
         @Transactional(readOnly = true)
         public Page<TicketSummaryResponse> getTickets(Pageable pageable) {
 
-                // Retrieve a page of tickets from the database.
-                Page<Ticket> ticketPage = ticketRepository.findAll(pageable);
+                AppUser currentUser = accessService.getCurrentUser();
+                Page<Ticket> ticketPage = switch (currentUser.getRole()) {
+                        case ADMIN -> ticketRepository.findAll(pageable);
+                        case EMPLOYEE -> ticketRepository
+                                        .findByRequester_Id(currentUser.getId(), pageable);
+                        case SUPPORT_ENGINEER -> ticketRepository
+                                        .findByAssignedTo_Id(currentUser.getId(), pageable);
+                        case MANAGER -> currentUser.getDepartment() == null
+                                        ? Page.empty(pageable)
+                                        : ticketRepository.findByRequester_Department_Id(
+                                                        currentUser.getDepartment().getId(),
+                                                        pageable);
+                };
 
                 // Convert each Ticket entity into a summary DTO.
                 return ticketPage.map(ticketResponseMapper::toSummaryResponse);

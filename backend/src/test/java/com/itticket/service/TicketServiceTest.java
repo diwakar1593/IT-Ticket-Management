@@ -9,6 +9,7 @@ import com.itticket.entity.TicketCategory;
 import com.itticket.entity.TicketHistory;
 import com.itticket.entity.TicketPriority;
 import com.itticket.entity.TicketStatus;
+import com.itticket.enums.UserRole;
 import com.itticket.exception.BusinessException;
 import com.itticket.exception.ResourceNotFoundException;
 import com.itticket.mapper.TicketResponseMapper;
@@ -70,7 +71,13 @@ class TicketServiceTest {
         private TicketResponseMapper ticketResponseMapper;
 
         @Mock
+        private TicketAccessService accessService;
+
+        @Mock
         private AppUser requester;
+
+        @Mock
+        private AppUser currentUser;
 
         @Mock
         private TicketCategory category;
@@ -130,6 +137,11 @@ class TicketServiceTest {
 
                 when(ticketRepository.saveAndFlush(any(Ticket.class)))
                                 .thenReturn(savedTicket);
+        }
+
+        private void mockAdminUser() {
+                when(accessService.getCurrentUser()).thenReturn(currentUser);
+                when(currentUser.getRole()).thenReturn(UserRole.ADMIN);
         }
 
         /**
@@ -338,16 +350,16 @@ class TicketServiceTest {
 
                 UUID ticketId = UUID.randomUUID();
 
-                when(ticketRepository.findById(ticketId))
-                                .thenReturn(Optional.of(savedTicket));
+                when(accessService.getAccessibleTicket(ticketId))
+                                .thenReturn(savedTicket);
 
                 TicketResponse response = ticketService.getTicketById(ticketId);
 
                 // Mapper is mocked and returns null by default.
                 assertNull(response);
 
-                verify(ticketRepository, times(1))
-                                .findById(ticketId);
+                verify(accessService, times(1))
+                                .getAccessibleTicket(ticketId);
 
                 verify(ticketResponseMapper, times(1))
                                 .toResponse(savedTicket);
@@ -362,15 +374,16 @@ class TicketServiceTest {
 
                 UUID ticketId = UUID.randomUUID();
 
-                when(ticketRepository.findById(ticketId))
-                                .thenReturn(Optional.empty());
+                when(accessService.getAccessibleTicket(ticketId))
+                                .thenThrow(new ResourceNotFoundException(
+                                                "Ticket not found: " + ticketId));
 
                 assertThrows(
                                 ResourceNotFoundException.class,
                                 () -> ticketService.getTicketById(ticketId));
 
-                verify(ticketRepository, times(1))
-                                .findById(ticketId);
+                verify(accessService, times(1))
+                                .getAccessibleTicket(ticketId);
 
                 verify(ticketResponseMapper, never())
                                 .toResponse(any(Ticket.class));
@@ -383,6 +396,7 @@ class TicketServiceTest {
         @Test
         void shouldRetrieveTicketsWithPagination() {
 
+                mockAdminUser();
                 Pageable pageable = PageRequest.of(0, 10);
 
                 List<Ticket> tickets = List.of(savedTicket);
@@ -416,6 +430,7 @@ class TicketServiceTest {
         @Test
         void shouldReturnEmptyPageWhenNoTicketsExist() {
 
+                mockAdminUser();
                 Pageable pageable = PageRequest.of(0, 10);
 
                 Page<Ticket> emptyPage = new PageImpl<>(
