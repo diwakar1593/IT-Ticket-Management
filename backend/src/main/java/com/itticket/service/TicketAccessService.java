@@ -3,7 +3,9 @@ package com.itticket.service;
 import com.itticket.entity.AppUser;
 import com.itticket.entity.Ticket;
 import com.itticket.enums.UserRole;
-import com.itticket.exception.BusinessException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+
 import com.itticket.exception.ResourceNotFoundException;
 import com.itticket.repository.AppUserRepository;
 import com.itticket.repository.TicketRepository;
@@ -32,9 +34,10 @@ public class TicketAccessService {
 
         if (authentication == null
                 || !authentication.isAuthenticated()
-                || authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+                || authentication instanceof AnonymousAuthenticationToken) {
 
-            throw new BusinessException("Authentication is required.");
+            throw new AccessDeniedException(
+                    "Authentication is required.");
         }
 
         return appUserRepository.findByEmailIgnoreCase(authentication.getName())
@@ -76,7 +79,7 @@ public class TicketAccessService {
             }
         }
 
-        throw new BusinessException(
+        throw new AccessDeniedException(
                 "You do not have permission to access this ticket.");
     }
 

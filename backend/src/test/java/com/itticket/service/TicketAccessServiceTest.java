@@ -5,10 +5,10 @@ import com.itticket.entity.AppUser;
 import com.itticket.entity.Department;
 import com.itticket.entity.Ticket;
 import com.itticket.enums.UserRole;
-import com.itticket.exception.BusinessException;
 import com.itticket.exception.ResourceNotFoundException;
 import com.itticket.repository.AppUserRepository;
 import com.itticket.repository.TicketRepository;
+import org.springframework.security.access.AccessDeniedException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -132,7 +132,7 @@ class TicketAccessServiceTest {
         when(requester.getId()).thenReturn(requesterId);
 
         assertThrows(
-            BusinessException.class,
+            AccessDeniedException.class,
             () -> accessService.getAccessibleTicket(ticketId)
         );
     }
@@ -159,7 +159,7 @@ class TicketAccessServiceTest {
         when(assignedEngineer.getId()).thenReturn(requesterId);
 
         assertThrows(
-            BusinessException.class,
+            AccessDeniedException.class,
             () -> accessService.getAccessibleTicket(ticketId)
         );
     }
@@ -192,7 +192,7 @@ class TicketAccessServiceTest {
         when(userDepartment.getId()).thenReturn(UUID.randomUUID());
 
         assertThrows(
-            BusinessException.class,
+            AccessDeniedException.class,
             () -> accessService.getAccessibleTicket(ticketId)
         );
     }
@@ -215,7 +215,7 @@ class TicketAccessServiceTest {
         SecurityContextHolder.clearContext();
 
         assertThrows(
-            BusinessException.class,
+            AccessDeniedException.class,
             () -> accessService.getCurrentUser()
         );
 
@@ -233,7 +233,7 @@ class TicketAccessServiceTest {
         );
 
         assertThrows(
-            BusinessException.class,
+            AccessDeniedException.class,
             () -> accessService.getCurrentUser()
         );
 

@@ -3,6 +3,8 @@ package com.itticket.controller;
 import com.itticket.dto.request.TicketCommentCreateRequest;
 import com.itticket.dto.response.TicketCommentResponse;
 import com.itticket.service.TicketCommentService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -17,6 +19,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/tickets/{ticketId}/comments")
 @Validated
+@SecurityRequirement(name = "Bearer Authentication")
 public class TicketCommentController {
 
     private final TicketCommentService commentService;

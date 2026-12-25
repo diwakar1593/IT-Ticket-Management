@@ -65,7 +65,7 @@ public class DepartmentService {
                         : request.getDescription().trim());
 
         // Step 4: Save the department in the database.
-        Department savedDepartment = departmentRepository.save(department);
+        Department savedDepartment = departmentRepository.saveAndFlush(department);
 
         // Step 5: Convert the saved entity into a response DTO.
         return departmentMapper.toResponse(savedDepartment);

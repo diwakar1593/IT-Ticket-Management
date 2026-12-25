@@ -13,6 +13,7 @@ import com.itticket.repository.AppUserRepository;
 import com.itticket.repository.TicketHistoryRepository;
 import com.itticket.repository.TicketRepository;
 import com.itticket.repository.TicketStatusRepository;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -35,13 +36,19 @@ public class TicketStatusService {
     private final TicketAuditService ticketAuditService;
     private final TicketAccessService accessService;
 
-    private static final Map<String, Set<String>> ALLOWED_TRANSITIONS = Map.of(
-            "NEW", Set.of("OPEN", "REJECTED"),
-            "OPEN", Set.of("IN_PROGRESS", "PENDING", "REJECTED"),
-            "IN_PROGRESS", Set.of("PENDING", "RESOLVED", "REJECTED"),
-            "PENDING", Set.of("OPEN", "IN_PROGRESS", "RESOLVED", "REJECTED"),
-            "RESOLVED", Set.of("OPEN", "CLOSED")
-    );
+    // Defines all permitted ticket status transitions.
+    private static final Map<String, Set<String>> ALLOWED_TRANSITIONS =
+            Map.of(
+                    "NEW", Set.of("OPEN", "REJECTED"),
+                    "OPEN", Set.of("IN_PROGRESS", "PENDING", "REJECTED"),
+                    "IN_PROGRESS", Set.of("PENDING", "RESOLVED", "REJECTED"),
+                    "PENDING", Set.of("OPEN", "IN_PROGRESS", "RESOLVED", "REJECTED"),
+                    "RESOLVED", Set.of("OPEN", "CLOSED")
+            );
+
+    // Only these statuses are permanently terminal.
+    private static final Set<String> TERMINAL_STATUSES =
+            Set.of("CLOSED", "REJECTED");
 
     public TicketStatusService(
             TicketRepository ticketRepository,
@@ -69,14 +76,15 @@ public class TicketStatusService {
                         new ResourceNotFoundException(
                                 "Ticket not found: " + ticketId));
 
-        // Verify that the current user can access this ticket.
+        // Verify current user's access to this ticket.
         accessService.getAccessibleTicket(ticketId);
 
         String newCode = request.statusCode()
                 .trim()
                 .toUpperCase(Locale.ROOT);
 
-        TicketStatus newStatus = ticketStatusRepository.findByCode(newCode)
+        TicketStatus newStatus = ticketStatusRepository
+                .findByCode(newCode)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Ticket status not found: " + newCode));
@@ -88,19 +96,23 @@ public class TicketStatusService {
                     "Ticket does not have a current status.");
         }
 
-        String oldCode = oldStatus.getCode().toUpperCase(Locale.ROOT);
+        String oldCode = oldStatus.getCode()
+                .toUpperCase(Locale.ROOT);
 
+        // Prevent updating to the same status.
         if (oldCode.equals(newCode)) {
             throw new BusinessException(
                     "Ticket is already in status " + newCode + ".");
         }
 
-        if (Boolean.TRUE.equals(oldStatus.getTerminal())) {
+        // CLOSED and REJECTED cannot transition further.
+        if (TERMINAL_STATUSES.contains(oldCode)) {
             throw new BusinessException(
                     "Cannot change a ticket from terminal status "
                             + oldCode + ".");
         }
 
+        // Validate the requested transition.
         Set<String> allowed =
                 ALLOWED_TRANSITIONS.getOrDefault(oldCode, Set.of());
 
@@ -114,8 +126,10 @@ public class TicketStatusService {
 
         OffsetDateTime now = OffsetDateTime.now();
 
+        // Update ticket status.
         ticket.setStatus(newStatus);
 
+        // Maintain resolution timestamp.
         if ("RESOLVED".equals(newCode)) {
             ticket.setResolvedAt(now);
         } else if ("OPEN".equals(newCode)
@@ -126,13 +140,14 @@ public class TicketStatusService {
             ticket.setClosedAt(null);
         }
 
+        // Maintain closure timestamp.
         if ("CLOSED".equals(newCode)) {
             ticket.setClosedAt(now);
         }
 
         ticketRepository.save(ticket);
 
-        // Store only the actual status transition in audit history.
+        // Record status transition in audit history.
         TicketHistory savedHistory = ticketAuditService.record(
                 ticket,
                 changedBy,

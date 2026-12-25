@@ -8,6 +8,7 @@ import com.itticket.dto.response.DepartmentResponse;
 import com.itticket.service.DepartmentService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/departments")
 @Tag(name = "Department Management", description = "APIs for managing departments")
+@SecurityRequirement(name = "Bearer Authentication")
 public class DepartmentController {
 
     private final DepartmentService departmentService;

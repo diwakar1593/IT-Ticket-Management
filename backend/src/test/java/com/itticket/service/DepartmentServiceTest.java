@@ -39,410 +39,414 @@ import java.util.UUID;
 @ExtendWith(MockitoExtension.class)
 class DepartmentServiceTest {
 
-    @Mock
-    private DepartmentRepository departmentRepository;
+        @Mock
+        private DepartmentRepository departmentRepository;
 
-    private DepartmentMapper departmentMapper;
+        private DepartmentMapper departmentMapper;
 
-    private DepartmentService departmentService;
+        private DepartmentService departmentService;
 
-    @BeforeEach
-    void setUp() {
-        departmentMapper = new DepartmentMapper();
+        @BeforeEach
+        void setUp() {
+                departmentMapper = new DepartmentMapper();
 
-        departmentService = new DepartmentService(
-                departmentRepository,
-                departmentMapper);
-    }
+                departmentService = new DepartmentService(
+                                departmentRepository,
+                                departmentMapper);
+        }
 
-    @Test
-    void shouldCreateDepartmentSuccessfully() {
+        @Test
+        void shouldCreateDepartmentSuccessfully() {
 
-        // Arrange
-        DepartmentCreateRequest request = new DepartmentCreateRequest();
+                // Arrange
+                DepartmentCreateRequest request = new DepartmentCreateRequest();
 
-        request.setName("IT Support");
-        request.setDescription("Handles IT support requests");
+                request.setName("IT Support");
+                request.setDescription("Handles IT support requests");
 
-        // No department with this name exists.
-        when(departmentRepository.existsByNameIgnoreCase("IT Support"))
-                .thenReturn(false);
+                // No department with this name exists.
+                when(departmentRepository.existsByNameIgnoreCase("IT Support"))
+                                .thenReturn(false);
 
-        // Return the same entity that is passed to save().
-        when(departmentRepository.save(any(Department.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                // Return the same entity that is passed to save().
+                when(departmentRepository.saveAndFlush(any(Department.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Act
-        DepartmentResponse response = departmentService.createDepartment(request);
+                // Act
+                DepartmentResponse response = departmentService.createDepartment(request);
 
-        // Assert
-        assertNotNull(response);
-        assertEquals("IT Support", response.name());
-        assertEquals(
-                "Handles IT support requests",
-                response.description());
+                // Assert
+                assertNotNull(response);
+                assertEquals("IT Support", response.name());
+                assertEquals(
+                                "Handles IT support requests",
+                                response.description());
 
-        // Verify repository interactions.
-        verify(departmentRepository)
-                .existsByNameIgnoreCase("IT Support");
+                // Verify repository interactions.
+                verify(departmentRepository)
+                                .existsByNameIgnoreCase("IT Support");
 
-        verify(departmentRepository)
-                .save(any(Department.class));
-    }
+                verify(departmentRepository)
+                                .saveAndFlush(any(Department.class));
+        }
 
-    @Test
-    void shouldThrowExceptionWhenDepartmentAlreadyExists() {
+        @Test
+        void shouldThrowExceptionWhenDepartmentAlreadyExists() {
 
-        // Arrange
-        DepartmentCreateRequest request = new DepartmentCreateRequest();
+                // Arrange
+                DepartmentCreateRequest request = new DepartmentCreateRequest();
 
-        request.setName("IT Support");
-        request.setDescription("Duplicate department");
+                request.setName("IT Support");
+                request.setDescription("Duplicate department");
 
-        // Simulate an existing department.
-        when(departmentRepository.existsByNameIgnoreCase("IT Support"))
-                .thenReturn(true);
+                // Simulate an existing department.
+                when(departmentRepository.existsByNameIgnoreCase("IT Support"))
+                                .thenReturn(true);
 
-        // Act and Assert
-        assertThrows(
-                BusinessException.class,
-                () -> departmentService.createDepartment(request));
+                // Act and Assert
+                assertThrows(
+                                BusinessException.class,
+                                () -> departmentService.createDepartment(request));
 
-        // Save must not be called for duplicate departments.
-        verify(departmentRepository, never())
-                .save(any(Department.class));
-    }
+                // Save must not be called for duplicate departments.
+                verify(departmentRepository, never())
+                                .save(any(Department.class));
+        }
 
-    @Test
-    void shouldTrimDepartmentNameBeforeSaving() {
+        @Test
+        void shouldTrimDepartmentNameBeforeSaving() {
 
-        // Arrange
-        DepartmentCreateRequest request = new DepartmentCreateRequest();
+                // Arrange
+                DepartmentCreateRequest request = new DepartmentCreateRequest();
 
-        request.setName("  Finance  ");
-        request.setDescription("Finance department");
+                request.setName("  Finance  ");
+                request.setDescription("Finance department");
 
-        when(departmentRepository.existsByNameIgnoreCase("Finance"))
-                .thenReturn(false);
+                when(departmentRepository.existsByNameIgnoreCase("Finance"))
+                                .thenReturn(false);
 
-        when(departmentRepository.save(any(Department.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                when(departmentRepository.saveAndFlush(any(Department.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Act
-        DepartmentResponse response = departmentService.createDepartment(request);
+                // Act
+                DepartmentResponse response = departmentService.createDepartment(request);
 
-        // Assert
-        assertEquals("Finance", response.name());
+                // Assert
+                assertNotNull(response);
+                assertEquals("Finance", response.name());
 
-        verify(departmentRepository)
-                .existsByNameIgnoreCase("Finance");
-    }
+                verify(departmentRepository)
+                                .existsByNameIgnoreCase("Finance");
 
-    @Test
-    void shouldRetrieveAllDepartmentsWithPagination() {
+                verify(departmentRepository)
+                                .saveAndFlush(any(Department.class));
+        }
 
-        // Arrange
-        Department department1 = new Department("IT Support", "IT support department");
+        @Test
+        void shouldRetrieveAllDepartmentsWithPagination() {
 
-        Department department2 = new Department("Finance", "Finance department");
+                // Arrange
+                Department department1 = new Department("IT Support", "IT support department");
 
-        List<Department> departments = List.of(department1, department2);
+                Department department2 = new Department("Finance", "Finance department");
 
-        PageRequest pageable = PageRequest.of(0, 10, Sort.by("name").ascending());
+                List<Department> departments = List.of(department1, department2);
 
-        Page<Department> departmentPage = new PageImpl<>(departments, pageable, departments.size());
+                PageRequest pageable = PageRequest.of(0, 10, Sort.by("name").ascending());
 
-        when(departmentRepository.findAll(pageable))
-                .thenReturn(departmentPage);
+                Page<Department> departmentPage = new PageImpl<>(departments, pageable, departments.size());
 
-        // Act
-        Page<DepartmentResponse> response = departmentService.getAllDepartments(pageable);
+                when(departmentRepository.findAll(pageable))
+                                .thenReturn(departmentPage);
 
-        // Assert
-        assertNotNull(response);
-        assertEquals(2, response.getTotalElements());
-        assertEquals(1, response.getTotalPages());
-        assertEquals(2, response.getContent().size());
+                // Act
+                Page<DepartmentResponse> response = departmentService.getAllDepartments(pageable);
 
-        assertEquals("IT Support", response.getContent().get(0).name());
-        assertEquals("Finance", response.getContent().get(1).name());
+                // Assert
+                assertNotNull(response);
+                assertEquals(2, response.getTotalElements());
+                assertEquals(1, response.getTotalPages());
+                assertEquals(2, response.getContent().size());
 
-        verify(departmentRepository).findAll(pageable);
-    }
+                assertEquals("IT Support", response.getContent().get(0).name());
+                assertEquals("Finance", response.getContent().get(1).name());
 
-    @Test
-    void shouldReturnEmptyPageWhenNoDepartmentsExist() {
+                verify(departmentRepository).findAll(pageable);
+        }
 
-        // Arrange
-        PageRequest pageable = PageRequest.of(0, 10);
+        @Test
+        void shouldReturnEmptyPageWhenNoDepartmentsExist() {
 
-        Page<Department> emptyPage = new PageImpl<>(List.of(), pageable, 0);
+                // Arrange
+                PageRequest pageable = PageRequest.of(0, 10);
 
-        when(departmentRepository.findAll(pageable))
-                .thenReturn(emptyPage);
+                Page<Department> emptyPage = new PageImpl<>(List.of(), pageable, 0);
 
-        // Act
-        Page<DepartmentResponse> response = departmentService.getAllDepartments(pageable);
+                when(departmentRepository.findAll(pageable))
+                                .thenReturn(emptyPage);
 
-        // Assert
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-        assertEquals(0, response.getTotalElements());
-        assertEquals(0, response.getContent().size());
+                // Act
+                Page<DepartmentResponse> response = departmentService.getAllDepartments(pageable);
 
-        verify(departmentRepository).findAll(pageable);
-    }
+                // Assert
+                assertNotNull(response);
+                assertTrue(response.isEmpty());
+                assertEquals(0, response.getTotalElements());
+                assertEquals(0, response.getContent().size());
 
-    @Test
-    void shouldRetrieveDepartmentByIdSuccessfully() {
+                verify(departmentRepository).findAll(pageable);
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldRetrieveDepartmentByIdSuccessfully() {
 
-        Department department = new Department("IT Support", "IT support department");
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.of(department));
+                Department department = new Department("IT Support", "IT support department");
 
-        // Act
-        DepartmentResponse response = departmentService.getDepartmentById(departmentId);
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.of(department));
 
-        // Assert
-        assertNotNull(response);
-        assertEquals("IT Support", response.name());
-        assertEquals("IT support department", response.description());
+                // Act
+                DepartmentResponse response = departmentService.getDepartmentById(departmentId);
 
-        verify(departmentRepository).findById(departmentId);
-    }
+                // Assert
+                assertNotNull(response);
+                assertEquals("IT Support", response.name());
+                assertEquals("IT support department", response.description());
 
-    @Test
-    void shouldThrowExceptionWhenDepartmentIdDoesNotExist() {
+                verify(departmentRepository).findById(departmentId);
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldThrowExceptionWhenDepartmentIdDoesNotExist() {
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.empty());
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        // Act and Assert
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> departmentService.getDepartmentById(departmentId));
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.empty());
 
-        verify(departmentRepository).findById(departmentId);
-    }
+                // Act and Assert
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> departmentService.getDepartmentById(departmentId));
 
-    @Test
-    void shouldUpdateDepartmentSuccessfully() {
+                verify(departmentRepository).findById(departmentId);
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldUpdateDepartmentSuccessfully() {
 
-        Department department = new Department("IT Support", "Old description");
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        department.setActive(true);
+                Department department = new Department("IT Support", "Old description");
 
-        DepartmentUpdateRequest request = new DepartmentUpdateRequest();
+                department.setActive(true);
 
-        request.setName("Technology Support");
-        request.setDescription("Updated description");
+                DepartmentUpdateRequest request = new DepartmentUpdateRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.of(department));
+                request.setName("Technology Support");
+                request.setDescription("Updated description");
 
-        when(departmentRepository.existsByNameIgnoreCaseAndIdNot(
-                "Technology Support", departmentId))
-                .thenReturn(false);
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.of(department));
 
-        when(departmentRepository.save(any(Department.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                when(departmentRepository.existsByNameIgnoreCaseAndIdNot(
+                                "Technology Support", departmentId))
+                                .thenReturn(false);
 
-        // Act
-        DepartmentResponse response = departmentService.updateDepartment(departmentId, request);
+                when(departmentRepository.save(any(Department.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Assert
-        assertNotNull(response);
-        assertEquals("Technology Support", response.name());
-        assertEquals("Updated description", response.description());
-        assertTrue(response.active());
+                // Act
+                DepartmentResponse response = departmentService.updateDepartment(departmentId, request);
 
-        verify(departmentRepository)
-                .existsByNameIgnoreCaseAndIdNot(
-                        "Technology Support", departmentId);
+                // Assert
+                assertNotNull(response);
+                assertEquals("Technology Support", response.name());
+                assertEquals("Updated description", response.description());
+                assertTrue(response.active());
 
-        verify(departmentRepository).save(department);
-    }
+                verify(departmentRepository)
+                                .existsByNameIgnoreCaseAndIdNot(
+                                                "Technology Support", departmentId);
 
-    @Test
-    void shouldThrowExceptionWhenUpdatedDepartmentDoesNotExist() {
+                verify(departmentRepository).save(department);
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldThrowExceptionWhenUpdatedDepartmentDoesNotExist() {
 
-        DepartmentUpdateRequest request = new DepartmentUpdateRequest();
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        request.setName("Technology Support");
-        request.setDescription("Updated description");
+                DepartmentUpdateRequest request = new DepartmentUpdateRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.empty());
+                request.setName("Technology Support");
+                request.setDescription("Updated description");
 
-        // Act and Assert
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> departmentService.updateDepartment(
-                        departmentId, request));
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.empty());
 
-        verify(departmentRepository, never())
-                .save(any(Department.class));
-    }
+                // Act and Assert
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> departmentService.updateDepartment(
+                                                departmentId, request));
 
-    @Test
-    void shouldThrowExceptionWhenUpdatedNameAlreadyExists() {
+                verify(departmentRepository, never())
+                                .save(any(Department.class));
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldThrowExceptionWhenUpdatedNameAlreadyExists() {
 
-        Department department = new Department("IT Support", "IT support department");
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        DepartmentUpdateRequest request = new DepartmentUpdateRequest();
+                Department department = new Department("IT Support", "IT support department");
 
-        request.setName("Finance");
-        request.setDescription("Updated description");
+                DepartmentUpdateRequest request = new DepartmentUpdateRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.of(department));
+                request.setName("Finance");
+                request.setDescription("Updated description");
 
-        when(departmentRepository.existsByNameIgnoreCaseAndIdNot(
-                "Finance", departmentId))
-                .thenReturn(true);
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.of(department));
 
-        // Act and Assert
-        assertThrows(
-                BusinessException.class,
-                () -> departmentService.updateDepartment(
-                        departmentId, request));
+                when(departmentRepository.existsByNameIgnoreCaseAndIdNot(
+                                "Finance", departmentId))
+                                .thenReturn(true);
 
-        verify(departmentRepository, never())
-                .save(any(Department.class));
-    }
+                // Act and Assert
+                assertThrows(
+                                BusinessException.class,
+                                () -> departmentService.updateDepartment(
+                                                departmentId, request));
 
-    @Test
-    void shouldPreserveInactiveStatusWhenUpdatingDepartment() {
+                verify(departmentRepository, never())
+                                .save(any(Department.class));
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldPreserveInactiveStatusWhenUpdatingDepartment() {
 
-        Department department = new Department("Finance", "Finance department");
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        department.setActive(false);
+                Department department = new Department("Finance", "Finance department");
 
-        DepartmentUpdateRequest request = new DepartmentUpdateRequest();
+                department.setActive(false);
 
-        request.setName("Finance Operations");
-        request.setDescription("Updated finance description");
+                DepartmentUpdateRequest request = new DepartmentUpdateRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.of(department));
+                request.setName("Finance Operations");
+                request.setDescription("Updated finance description");
 
-        when(departmentRepository.existsByNameIgnoreCaseAndIdNot(
-                "Finance Operations", departmentId))
-                .thenReturn(false);
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.of(department));
 
-        when(departmentRepository.save(any(Department.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                when(departmentRepository.existsByNameIgnoreCaseAndIdNot(
+                                "Finance Operations", departmentId))
+                                .thenReturn(false);
 
-        // Act
-        DepartmentResponse response = departmentService.updateDepartment(departmentId, request);
+                when(departmentRepository.save(any(Department.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Assert
-        assertEquals("Finance Operations", response.name());
-        assertFalse(response.active());
-    }
+                // Act
+                DepartmentResponse response = departmentService.updateDepartment(departmentId, request);
 
-    @Test
-    void shouldActivateDepartmentSuccessfully() {
+                // Assert
+                assertEquals("Finance Operations", response.name());
+                assertFalse(response.active());
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldActivateDepartmentSuccessfully() {
 
-        Department department = new Department("IT Support", "IT support department");
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        department.setActive(false);
+                Department department = new Department("IT Support", "IT support department");
 
-        DepartmentStatusRequest request = new DepartmentStatusRequest();
+                department.setActive(false);
 
-        request.setActive(true);
+                DepartmentStatusRequest request = new DepartmentStatusRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.of(department));
+                request.setActive(true);
 
-        when(departmentRepository.save(any(Department.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.of(department));
 
-        // Act
-        DepartmentResponse response = departmentService.updateDepartmentStatus(
-                departmentId, request);
+                when(departmentRepository.save(any(Department.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Assert
-        assertNotNull(response);
-        assertTrue(response.active());
+                // Act
+                DepartmentResponse response = departmentService.updateDepartmentStatus(
+                                departmentId, request);
 
-        verify(departmentRepository).save(department);
-    }
+                // Assert
+                assertNotNull(response);
+                assertTrue(response.active());
 
-    @Test
-    void shouldDeactivateDepartmentSuccessfully() {
+                verify(departmentRepository).save(department);
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldDeactivateDepartmentSuccessfully() {
 
-        Department department = new Department("Finance", "Finance department");
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        department.setActive(true);
+                Department department = new Department("Finance", "Finance department");
 
-        DepartmentStatusRequest request = new DepartmentStatusRequest();
+                department.setActive(true);
 
-        request.setActive(false);
+                DepartmentStatusRequest request = new DepartmentStatusRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.of(department));
+                request.setActive(false);
 
-        when(departmentRepository.save(any(Department.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.of(department));
 
-        // Act
-        DepartmentResponse response = departmentService.updateDepartmentStatus(
-                departmentId, request);
+                when(departmentRepository.save(any(Department.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // Assert
-        assertNotNull(response);
-        assertFalse(response.active());
+                // Act
+                DepartmentResponse response = departmentService.updateDepartmentStatus(
+                                departmentId, request);
 
-        verify(departmentRepository).save(department);
-    }
+                // Assert
+                assertNotNull(response);
+                assertFalse(response.active());
 
-    @Test
-    void shouldThrowExceptionWhenUpdatingStatusOfUnknownDepartment() {
+                verify(departmentRepository).save(department);
+        }
 
-        // Arrange
-        UUID departmentId = UUID.randomUUID();
+        @Test
+        void shouldThrowExceptionWhenUpdatingStatusOfUnknownDepartment() {
 
-        DepartmentStatusRequest request = new DepartmentStatusRequest();
+                // Arrange
+                UUID departmentId = UUID.randomUUID();
 
-        request.setActive(false);
+                DepartmentStatusRequest request = new DepartmentStatusRequest();
 
-        when(departmentRepository.findById(departmentId))
-                .thenReturn(Optional.empty());
+                request.setActive(false);
 
-        // Act and Assert
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> departmentService.updateDepartmentStatus(
-                        departmentId, request));
+                when(departmentRepository.findById(departmentId))
+                                .thenReturn(Optional.empty());
 
-        verify(departmentRepository, never())
-                .save(any(Department.class));
-    }
+                // Act and Assert
+                assertThrows(
+                                ResourceNotFoundException.class,
+                                () -> departmentService.updateDepartmentStatus(
+                                                departmentId, request));
+
+                verify(departmentRepository, never())
+                                .save(any(Department.class));
+        }
 
 }

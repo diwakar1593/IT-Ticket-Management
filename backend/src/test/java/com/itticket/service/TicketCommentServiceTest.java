@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -48,6 +50,9 @@ class TicketCommentServiceTest {
     @Mock
     private TicketComment savedComment;
 
+    @Mock
+    private TicketAuditService ticketAuditService;
+
     @InjectMocks
     private TicketCommentService commentService;
 
@@ -64,15 +69,16 @@ class TicketCommentServiceTest {
         createdAt = OffsetDateTime.now();
 
         when(accessService.getAccessibleTicket(ticketId))
-            .thenReturn(ticket);
+                .thenReturn(ticket);
 
         when(accessService.getCurrentUser())
-            .thenReturn(author);
+                .thenReturn(author);
     }
 
     private void prepareSavedComment(boolean internal) {
-        when(commentRepository.save(any(TicketComment.class)))
-            .thenReturn(savedComment);
+
+        when(commentRepository.saveAndFlush(any(TicketComment.class)))
+                .thenReturn(savedComment);
 
         when(savedComment.getId()).thenReturn(commentId);
         when(savedComment.getTicket()).thenReturn(ticket);
@@ -90,11 +96,9 @@ class TicketCommentServiceTest {
     void shouldCreatePublicCommentSuccessfully() {
         prepareSavedComment(false);
 
-        TicketCommentCreateRequest request =
-            new TicketCommentCreateRequest("  Test comment  ", false);
+        TicketCommentCreateRequest request = new TicketCommentCreateRequest("  Test comment  ", false);
 
-        TicketCommentResponse response =
-            commentService.addComment(ticketId, request);
+        TicketCommentResponse response = commentService.addComment(ticketId, request);
 
         assertNotNull(response);
         assertEquals(commentId, response.id());
@@ -104,10 +108,9 @@ class TicketCommentServiceTest {
         assertEquals("Test comment", response.commentText());
         assertFalse(response.internal());
 
-        ArgumentCaptor<TicketComment> captor =
-            ArgumentCaptor.forClass(TicketComment.class);
+        ArgumentCaptor<TicketComment> captor = ArgumentCaptor.forClass(TicketComment.class);
 
-        verify(commentRepository).save(captor.capture());
+        verify(commentRepository).saveAndFlush(captor.capture());
 
         assertEquals("Test comment", captor.getValue().getCommentText());
         assertFalse(captor.getValue().getInternal());
@@ -116,88 +119,83 @@ class TicketCommentServiceTest {
     @Test
     void shouldAllowAuthorizedUserToCreateInternalComment() {
         when(accessService.canCreateInternalComments(author))
-            .thenReturn(true);
+                .thenReturn(true);
 
         prepareSavedComment(true);
 
-        TicketCommentCreateRequest request =
-            new TicketCommentCreateRequest("Internal note", true);
+        TicketCommentCreateRequest request = new TicketCommentCreateRequest("Internal note", true);
 
-        TicketCommentResponse response =
-            commentService.addComment(ticketId, request);
+        TicketCommentResponse response = commentService.addComment(ticketId, request);
 
         assertNotNull(response);
         assertTrue(response.internal());
 
-        verify(commentRepository).save(any(TicketComment.class));
+        verify(commentRepository).saveAndFlush(any(TicketComment.class));
         verify(accessService).canCreateInternalComments(author);
     }
 
     @Test
     void shouldRejectInternalCommentFromUnauthorizedUser() {
         when(accessService.canCreateInternalComments(author))
-            .thenReturn(false);
+                .thenReturn(false);
 
-        TicketCommentCreateRequest request =
-            new TicketCommentCreateRequest("Internal note", true);
+        TicketCommentCreateRequest request = new TicketCommentCreateRequest("Internal note", true);
 
         assertThrows(
-            BusinessException.class,
-            () -> commentService.addComment(ticketId, request)
-        );
+                BusinessException.class,
+                () -> commentService.addComment(ticketId, request));
 
-        verify(commentRepository, never()).save(any(TicketComment.class));
+        verify(commentRepository, never())
+                .saveAndFlush(any(TicketComment.class));
     }
 
     @Test
     void shouldReturnOnlyPublicCommentsForEmployee() {
         when(accessService.canViewInternalComments(author))
-            .thenReturn(false);
+                .thenReturn(false);
 
         PageRequest pageable = PageRequest.of(0, 10);
 
         when(commentRepository
-            .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
-                ticketId, pageable))
-            .thenReturn(new PageImpl<>(List.of()));
+                .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
+                        ticketId, pageable))
+                .thenReturn(new PageImpl<>(List.of()));
 
-        Page<TicketCommentResponse> result =
-            commentService.getComments(ticketId, 0, 10);
+        Page<TicketCommentResponse> result = commentService.getComments(ticketId, 0, 10);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
         verify(commentRepository)
-            .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
-                ticketId, pageable);
+                .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
+                        ticketId, pageable);
 
         verify(commentRepository, never())
-            .findByTicket_IdOrderByCreatedAtAsc(
-                eq(ticketId), any(PageRequest.class));
+                .findByTicket_IdOrderByCreatedAtAsc(
+                        eq(ticketId), any(PageRequest.class));
     }
 
     @Test
     void shouldReturnAllCommentsForAuthorizedStaff() {
         when(accessService.canViewInternalComments(author))
-            .thenReturn(true);
+                .thenReturn(true);
 
         PageRequest pageable = PageRequest.of(0, 10);
 
         when(commentRepository
-            .findByTicket_IdOrderByCreatedAtAsc(ticketId, pageable))
-            .thenReturn(new PageImpl<>(List.of()));
+                .findByTicket_IdOrderByCreatedAtAsc(ticketId, pageable))
+                .thenReturn(new PageImpl<>(List.of()));
 
-        Page<TicketCommentResponse> result =
-            commentService.getComments(ticketId, 0, 10);
+        Page<TicketCommentResponse> result = commentService.getComments(ticketId, 0, 10);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
         verify(commentRepository)
-            .findByTicket_IdOrderByCreatedAtAsc(ticketId, pageable);
+                .findByTicket_IdOrderByCreatedAtAsc(ticketId, pageable);
 
         verify(commentRepository, never())
-            .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
-                eq(ticketId), any(PageRequest.class));
+                .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
+                        eq(ticketId), any(PageRequest.class));
     }
 }

@@ -1,3 +1,4 @@
+
 package com.itticket.service;
 
 import com.itticket.dto.request.TicketCommentCreateRequest;
@@ -19,12 +20,16 @@ public class TicketCommentService {
 
     private final TicketAccessService accessService;
     private final TicketCommentRepository commentRepository;
+    private final TicketAuditService ticketAuditService;
 
     public TicketCommentService(
             TicketAccessService accessService,
-            TicketCommentRepository commentRepository) {
+            TicketCommentRepository commentRepository,
+            TicketAuditService ticketAuditService) {
+
         this.accessService = accessService;
         this.commentRepository = commentRepository;
+        this.ticketAuditService = ticketAuditService;
     }
 
     @Transactional
@@ -32,16 +37,19 @@ public class TicketCommentService {
             UUID ticketId,
             TicketCommentCreateRequest request) {
 
+        // Get the ticket and authenticated user.
         Ticket ticket = accessService.getAccessibleTicket(ticketId);
         AppUser author = accessService.getCurrentUser();
 
         boolean internal = request.isInternalComment();
 
+        // Validate permission for internal comments.
         if (internal && !accessService.canCreateInternalComments(author)) {
             throw new BusinessException(
                     "You are not allowed to create internal comments.");
         }
 
+        // Create the comment entity.
         TicketComment comment = TicketComment.create(
                 ticket,
                 author,
@@ -49,7 +57,24 @@ public class TicketCommentService {
                 internal
         );
 
-        return toResponse(commentRepository.save(comment));
+        // Save the comment first.
+        TicketComment savedComment =
+                commentRepository.saveAndFlush(comment);
+
+        // Record comment creation in ticket audit history.
+        // Do not expose the actual comment text in audit history.
+        ticketAuditService.record(
+                ticket,
+                author,
+                "COMMENT_ADDED",
+                null,
+                internal
+                        ? "Internal comment added"
+                        : "Public comment added"
+        );
+
+        // Return the saved comment response.
+        return toResponse(savedComment);
     }
 
     @Transactional(readOnly = true)
@@ -58,19 +83,20 @@ public class TicketCommentService {
             int page,
             int size) {
 
-        TicketAccessService access = accessService;
-
-        access.getAccessibleTicket(ticketId);
-        AppUser user = access.getCurrentUser();
+        accessService.getAccessibleTicket(ticketId);
+        AppUser user = accessService.getCurrentUser();
 
         PageRequest pageable = PageRequest.of(page, size);
 
         Page<TicketComment> comments;
 
-        if (access.canViewInternalComments(user)) {
+        // Users with permission can view internal comments.
+        if (accessService.canViewInternalComments(user)) {
             comments = commentRepository
-                    .findByTicket_IdOrderByCreatedAtAsc(ticketId, pageable);
+                    .findByTicket_IdOrderByCreatedAtAsc(
+                            ticketId, pageable);
         } else {
+            // Other users can only view public comments.
             comments = commentRepository
                     .findByTicket_IdAndInternalFalseOrderByCreatedAtAsc(
                             ticketId, pageable);
@@ -80,6 +106,7 @@ public class TicketCommentService {
     }
 
     private TicketCommentResponse toResponse(TicketComment comment) {
+
         return new TicketCommentResponse(
                 comment.getId(),
                 comment.getTicket().getId(),

@@ -29,6 +29,6 @@ public class TicketAuditService {
                 oldValue,
                 newValue);
 
-        return historyRepository.save(history);
+        return historyRepository.saveAndFlush(history);
     }
 }

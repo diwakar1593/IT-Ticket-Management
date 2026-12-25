@@ -2,6 +2,8 @@ package com.itticket.controller;
 
 import com.itticket.dto.response.TicketHistoryPageResponse;
 import com.itticket.service.TicketAuditQueryService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
@@ -14,6 +16,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/tickets/{ticketId}/audit-history")
 @Validated
+@SecurityRequirement(name = "Bearer Authentication")
 public class TicketAuditController {
 
     private final TicketAuditQueryService auditQueryService;

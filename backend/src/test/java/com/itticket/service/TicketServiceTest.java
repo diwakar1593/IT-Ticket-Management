@@ -28,6 +28,11 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.data.jpa.domain.Specification;
+import org.mockito.ArgumentMatchers;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -37,7 +42,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
@@ -406,18 +410,20 @@ class TicketServiceTest {
                                 pageable,
                                 1);
 
-                when(ticketRepository.findAll(pageable))
-                                .thenReturn(ticketPage);
+                when(ticketRepository.findAll(
+                                ArgumentMatchers.<Specification<Ticket>>any(),
+                                eq(pageable))).thenReturn(ticketPage);
 
-                Page<TicketSummaryResponse> response = ticketService.getTickets(pageable);
+                Page<TicketSummaryResponse> response = ticketService.getTickets(pageable, null, null, null);
 
                 assertNotNull(response);
                 assertEquals(1, response.getTotalElements());
                 assertEquals(1, response.getTotalPages());
                 assertEquals(1, response.getContent().size());
 
-                verify(ticketRepository, times(1))
-                                .findAll(pageable);
+                verify(ticketRepository, times(1)).findAll(
+                                ArgumentMatchers.<Specification<Ticket>>any(),
+                                eq(pageable));
 
                 verify(ticketResponseMapper, times(1))
                                 .toSummaryResponse(savedTicket);
@@ -438,17 +444,19 @@ class TicketServiceTest {
                                 pageable,
                                 0);
 
-                when(ticketRepository.findAll(pageable))
-                                .thenReturn(emptyPage);
+                when(ticketRepository.findAll(
+                                ArgumentMatchers.<Specification<Ticket>>any(),
+                                eq(pageable))).thenReturn(emptyPage);
 
-                Page<TicketSummaryResponse> response = ticketService.getTickets(pageable);
+                Page<TicketSummaryResponse> response = ticketService.getTickets(pageable, null, null, null);
 
                 assertNotNull(response);
                 assertTrue(response.isEmpty());
                 assertEquals(0, response.getTotalElements());
 
-                verify(ticketRepository, times(1))
-                                .findAll(pageable);
+                verify(ticketRepository, times(1)).findAll(
+                                ArgumentMatchers.<Specification<Ticket>>any(),
+                                eq(pageable));
 
                 verify(ticketResponseMapper, never())
                                 .toSummaryResponse(any(Ticket.class));

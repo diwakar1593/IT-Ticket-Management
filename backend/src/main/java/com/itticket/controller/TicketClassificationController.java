@@ -3,6 +3,8 @@ package com.itticket.controller;
 import com.itticket.dto.request.TicketClassificationUpdateRequest;
 import com.itticket.dto.response.TicketClassificationResponse;
 import com.itticket.service.TicketClassificationService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,6 +14,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
+@SecurityRequirement(name = "Bearer Authentication")
 public class TicketClassificationController {
 
     private final TicketClassificationService classificationService;

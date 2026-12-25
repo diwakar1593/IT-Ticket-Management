@@ -10,7 +10,6 @@ import com.itticket.entity.TicketCategory;
 import com.itticket.entity.TicketHistory;
 import com.itticket.entity.TicketPriority;
 import com.itticket.entity.TicketStatus;
-import com.itticket.enums.UserRole;
 import com.itticket.exception.BusinessException;
 import com.itticket.exception.ResourceNotFoundException;
 import com.itticket.mapper.TicketResponseMapper;
@@ -20,8 +19,11 @@ import com.itticket.repository.TicketHistoryRepository;
 import com.itticket.repository.TicketPriorityRepository;
 import com.itticket.repository.TicketRepository;
 import com.itticket.repository.TicketStatusRepository;
+import com.itticket.specification.TicketSpecification;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -153,29 +155,33 @@ public class TicketService {
         }
 
         /**
-         * Retrieves tickets using pagination and sorting.
+         * Retrieves tickets using pagination, sorting, and optional filters.
          *
-         * @param pageable pagination and sorting configuration
+         * @param pageable   pagination and sorting configuration
+         * @param status     optional ticket status filter
+         * @param priority   optional ticket priority filter
+         * @param categoryId optional ticket category ID filter
          * @return paginated ticket summary responses
          */
         @Transactional(readOnly = true)
-        public Page<TicketSummaryResponse> getTickets(Pageable pageable) {
+        public Page<TicketSummaryResponse> getTickets(
+                        Pageable pageable,
+                        String status,
+                        String priority,
+                        UUID categoryId) {
 
                 AppUser currentUser = accessService.getCurrentUser();
-                Page<Ticket> ticketPage = switch (currentUser.getRole()) {
-                        case ADMIN -> ticketRepository.findAll(pageable);
-                        case EMPLOYEE -> ticketRepository
-                                        .findByRequester_Id(currentUser.getId(), pageable);
-                        case SUPPORT_ENGINEER -> ticketRepository
-                                        .findByAssignedTo_Id(currentUser.getId(), pageable);
-                        case MANAGER -> currentUser.getDepartment() == null
-                                        ? Page.empty(pageable)
-                                        : ticketRepository.findByRequester_Department_Id(
-                                                        currentUser.getDepartment().getId(),
-                                                        pageable);
-                };
+
+                Specification<Ticket> specification = TicketSpecification.build(
+                                status,
+                                priority,
+                                categoryId,
+                                currentUser);
+
+                Page<Ticket> ticketPage = ticketRepository.findAll(specification, pageable);
 
                 // Convert each Ticket entity into a summary DTO.
                 return ticketPage.map(ticketResponseMapper::toSummaryResponse);
         }
+
 }

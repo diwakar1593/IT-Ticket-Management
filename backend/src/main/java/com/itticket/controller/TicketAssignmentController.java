@@ -5,6 +5,7 @@ import com.itticket.dto.response.TicketAssignmentResponse;
 import com.itticket.service.TicketAssignmentService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -20,6 +21,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/tickets/{ticketId}/assignments")
 @Tag(name = "Ticket Assignments", description = "Ticket assignment management APIs")
+@SecurityRequirement(name = "Bearer Authentication")
 public class TicketAssignmentController {
 
     private final TicketAssignmentService assignmentService;

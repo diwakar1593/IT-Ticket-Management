@@ -3,6 +3,8 @@ package com.itticket.controller;
 import com.itticket.dto.request.TicketStatusUpdateRequest;
 import com.itticket.dto.response.TicketHistoryResponse;
 import com.itticket.service.TicketStatusService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
+@SecurityRequirement(name = "Bearer Authentication")
 public class TicketStatusController {
 
     private final TicketStatusService ticketStatusService;
