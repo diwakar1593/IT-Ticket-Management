@@ -1,8 +1,13 @@
 
 package com.itticket.security;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -22,75 +27,105 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    // Configure BCrypt password hashing.
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+        // Configure BCrypt password hashing.
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
 
-    // Configure authentication using our database-backed user service.
-    @Bean
-    public AuthenticationProvider authenticationProvider(
-            CustomUserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder) {
+        // Configure authentication using our database-backed user service.
+        @Bean
+        public AuthenticationProvider authenticationProvider(
+                        CustomUserDetailsService userDetailsService,
+                        PasswordEncoder passwordEncoder) {
 
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+                DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 
-        provider.setPasswordEncoder(passwordEncoder);
+                provider.setPasswordEncoder(passwordEncoder);
 
-        return provider;
-    }
+                return provider;
+        }
 
-    // Expose AuthenticationManager for the future login service.
-    @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration) throws Exception {
+        // Expose AuthenticationManager for the future login service.
+        @Bean
+        public AuthenticationManager authenticationManager(
+                        AuthenticationConfiguration configuration) throws Exception {
 
-        return configuration.getAuthenticationManager();
-    }
+                return configuration.getAuthenticationManager();
+        }
 
-    // Configure which API endpoints require authentication.
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            AuthenticationProvider authenticationProvider,
-            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+        // Configure which API endpoints require authentication.
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        AuthenticationProvider authenticationProvider,
+                        JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
 
-        http
-                // REST APIs will use JWT, not browser sessions.
-                .csrf(csrf -> csrf.disable())
+                http
+                                // REST APIs will use JWT, not browser sessions.
+                                .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session -> session.sessionCreationPolicy(
-                        SessionCreationPolicy.STATELESS))
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-                // Return 401 Unauthorized for unauthenticated requests.
-                .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                                .sessionManagement(session -> session.sessionCreationPolicy(
+                                                SessionCreationPolicy.STATELESS))
 
-                // Register database-backed authentication.
-                .authenticationProvider(authenticationProvider)
+                                // Return 401 Unauthorized for unauthenticated requests.
+                                .exceptionHandling(exception -> exception
+                                                .authenticationEntryPoint(
+                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
-                // Register the JWT authentication filter.
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                                // Register database-backed authentication.
+                                .authenticationProvider(authenticationProvider)
 
-                .authorizeHttpRequests(auth -> auth
+                                // Register the JWT authentication filter.
+                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 
-                        // Authentication endpoints will be public.
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                                .authorizeHttpRequests(auth -> auth
 
-                        // Health monitoring remains publicly accessible.
-                        .requestMatchers("/actuator/health").permitAll()
+                                                // Authentication endpoints will be public.
+                                                .requestMatchers("/api/v1/auth/**").permitAll()
 
-                        // Swagger documentation.
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**")
-                        .permitAll()
+                                                // Health monitoring remains publicly accessible.
+                                                .requestMatchers("/actuator/health").permitAll()
 
-                        // All other endpoints require authentication.
-                        .anyRequest().authenticated());
+                                                // Swagger documentation.
+                                                .requestMatchers(
+                                                                "/swagger-ui/**",
+                                                                "/v3/api-docs/**")
+                                                .permitAll()
 
-        return http.build();
-    }
+                                                // All other endpoints require authentication.
+                                                .anyRequest().authenticated());
+
+                return http.build();
+        }
+
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+
+                CorsConfiguration configuration = new CorsConfiguration();
+
+                // Allow requests from React frontend
+                configuration.setAllowedOrigins(
+                                List.of("http://localhost:5173"));
+
+                // Allow required HTTP methods
+                configuration.setAllowedMethods(
+                                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+
+                // Allow required headers
+                configuration.setAllowedHeaders(
+                                List.of("Authorization", "Content-Type"));
+
+                // JWT is passed through Authorization header, not cookies
+                configuration.setAllowCredentials(false);
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+                source.registerCorsConfiguration("/**", configuration);
+
+                return source;
+        }
+
 }
