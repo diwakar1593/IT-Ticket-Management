@@ -5,7 +5,6 @@ import com.itticket.entity.AppUser;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +28,7 @@ public class JwtService {
             @Value("${app.jwt.issuer:it-ticket-management}") String issuer) {
 
         // Decode the Base64 secret and create an HMAC signing key.
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        byte[] keyBytes = secret.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
         // HS256 requires a key of at least 256 bits.
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);

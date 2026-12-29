@@ -119,22 +119,31 @@
 
     </dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-                
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <argLine>-Duser.timezone=UTC</argLine>
-                </configuration>
-            </plugin>
-        </plugins>
+    
+<build>
+    <plugins>
 
-    </build>
+        <!-- Spring Boot application -->
+        <plugin>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-maven-plugin</artifactId>
+            <configuration>
+                <!-- Set application JVM timezone -->
+                <jvmArguments>-Duser.timezone=Asia/Kolkata</jvmArguments>
+            </configuration>
+        </plugin>
+
+        <!-- Test execution configuration -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+                <argLine>-Duser.timezone=Asia/Kolkata</argLine>
+            </configuration>
+        </plugin>
+
+    </plugins>
+</build>
+
 
 </project>

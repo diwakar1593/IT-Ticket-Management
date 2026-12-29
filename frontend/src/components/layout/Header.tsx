@@ -1,77 +1,133 @@
 
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bell, LogOut } from "lucide-react";
+
+import {
+    Bell,
+    LogOut,
+    Menu,
+} from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
+import SessionExpiryButton from "../common/SessionExpiryButton";
+
+interface HeaderProps {
+    onToggleSidebar: () => void;
+}
 
 const pageTitles: Record<string, string> = {
-  "/dashboard": "Dashboard",
-  "/tickets": "My Tickets",
-  "/tickets/create": "Create Ticket",
-  "/support": "Support Queue",
-  "/users": "User Management",
-  "/departments": "Department Management",
-  "/reports": "Reports & Analytics",
+    "/dashboard": "Dashboard",
+    "/tickets": "My Tickets",
+    "/tickets/create": "Create Ticket",
+    "/support-queue": "Support Queue",
+    "/users": "User Management",
+    "/departments": "Department Management",
+    "/reports": "Reports & Analytics",
 };
 
-const Header = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+const Header = ({ onToggleSidebar }: HeaderProps) => {
+    const { user, logout } = useAuth();
 
-  const pageTitle = pageTitles[location.pathname] ?? "ITSM Portal";
+    const navigate = useNavigate();
+    const location = useLocation();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
+    const pageTitle =
+        pageTitles[location.pathname] ??
+        (location.pathname.startsWith("/tickets/")
+            ? "Ticket Details"
+            : "ITSM Portal");
 
-  return (
-    <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-8">
-      <div>
-        <h2 className="text-xl font-bold text-slate-800">
-          {pageTitle}
-        </h2>
-        <p className="text-sm text-slate-500">
-          IT Service Management Portal
-        </p>
-      </div>
+    const handleLogout = () => {
+        logout();
+        navigate("/login", { replace: true });
+    };
 
-      <div className="flex items-center gap-5">
-        <button
-          type="button"
-          className="text-slate-500 hover:text-blue-600"
-          aria-label="Notifications"
-          title="Notifications (coming soon)"
-        >
-          <Bell size={21} />
-        </button>
+    const initials =
+        user?.fullName
+            ?.trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join("") || "U";
 
-        <div className="flex items-center gap-3">
-          <div className="hidden text-right sm:block">
-            <p className="text-sm font-semibold text-slate-800">
-              {user?.fullName}
-            </p>
-            <p className="text-xs text-slate-500">
-              {user?.role}
-            </p>
-          </div>
+    return (
+        <header className="sticky top-0 z-20 flex min-h-20 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
-            {user?.fullName?.charAt(0).toUpperCase() ?? "U"}
-          </div>
-        </div>
+            {/* Left section */}
+            <div className="flex min-w-0 items-center gap-3">
 
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
-        >
-          <LogOut size={17} />
-          Logout
-        </button>
-      </div>
-    </header>
-  );
+                <button
+                    type="button"
+                    onClick={onToggleSidebar}
+                    aria-label="Open navigation menu"
+                    aria-controls="application-sidebar"
+                    className="shrink-0 rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"
+                >
+                    <Menu size={22} />
+                </button>
+
+                <div className="min-w-0">
+                    <h2 className="truncate text-lg font-bold text-slate-800 sm:text-xl">
+                        {pageTitle}
+                    </h2>
+
+                    <p className="hidden text-sm text-slate-500 sm:block">
+                        IT Service Management Portal
+                    </p>
+                </div>
+            </div>
+
+            {/* Right section */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+
+                {/* Session expiry countdown */}
+                <div className="hidden sm:block">
+                    <SessionExpiryButton />
+                </div>
+
+                {/* Notifications - future functionality */}
+                <button
+                    type="button"
+                    disabled
+                    aria-label="Notifications coming soon"
+                    title="Notifications coming soon"
+                    className="relative cursor-not-allowed rounded-lg p-2 text-slate-400 opacity-60"
+                >
+                    <Bell size={20} />
+                </button>
+
+                {/* User information */}
+                <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <div className="hidden min-w-0 text-right md:block">
+                        <p className="max-w-40 truncate text-sm font-semibold text-slate-800">
+                            {user?.fullName}
+                        </p>
+
+                        <p className="text-xs text-slate-500">
+                            {user?.role?.replaceAll("_", " ")}
+                        </p>
+                    </div>
+
+                    <div
+                        title={user?.fullName}
+                        aria-label={`Signed in as ${user?.fullName ?? "User"}`}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-sm font-bold text-blue-700"
+                    >
+                        {initials}
+                    </div>
+                </div>
+
+                {/* Logout */}
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                >
+                    <LogOut size={17} />
+                    <span className="hidden sm:inline">Logout</span>
+                </button>
+            </div>
+        </header>
+    );
 };
 
 export default Header;

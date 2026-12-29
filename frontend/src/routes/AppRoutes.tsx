@@ -1,4 +1,6 @@
 
+import { Suspense, lazy } from "react";
+
 import {
     BrowserRouter,
     Routes,
@@ -9,17 +11,36 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 
-import LoginPage from "../pages/auth/LoginPage";
-import DashboardPage from "../pages/dashboard/DashboardPage";
-import PlaceholderPage from "../pages/PlaceholderPage";
-
 import ProtectedRoute from "./ProtectedRoute";
 import MainLayout from "../components/layout/MainLayout";
 
-import MyTicketsPage from "../pages/tickets/MyTicketsPage";
-import TicketDetailsPage from "../pages/tickets/TicketDetailsPage";
-import CreateTicketPage from "../pages/tickets/CreateTicketPage";
-import SupportQueuePage from "../pages/tickets/SupportQueuePage";
+import { LoadingState } from "../components/ui/StateDisplay";
+
+// Lazy-loaded pages
+const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
+const DashboardPage = lazy(() => import("../pages/dashboard/DashboardPage"));
+const MyTicketsPage = lazy(() => import("../pages/tickets/MyTicketsPage"));
+const TicketDetailsPage = lazy(
+    () => import("../pages/tickets/TicketDetailsPage")
+);
+const CreateTicketPage = lazy(
+    () => import("../pages/tickets/CreateTicketPage")
+);
+const SupportQueuePage = lazy(
+    () => import("../pages/tickets/SupportQueuePage")
+);
+
+const UserManagementPage = lazy(
+    () => import("../pages/users/UserManagementPage")
+);
+
+const DepartmentManagementPage = lazy(
+    () => import("../pages/departments/DepartmentManagementPage")
+);
+
+const ReportsAnalyticsPage = lazy(
+    () => import("../pages/reports/ReportsAnalyticsPage")
+);
 
 import type { UserRole } from "../types/auth.types";
 
@@ -45,96 +66,120 @@ const RoleProtectedRoute = ({
     return <Outlet />;
 };
 
+const RouteLoadingFallback = () => (
+    <div className="flex min-h-[300px] items-center justify-center rounded-xl border border-slate-200 bg-white p-8">
+        <LoadingState message="Loading page..." />
+    </div>
+);
+
 const AppRoutes = () => {
     return (
         <BrowserRouter>
-            <Routes>
+            <Suspense fallback={<RouteLoadingFallback />}>
+                <Routes>
 
-                {/* Public routes */}
-                <Route element={<PublicRoute />}>
-                    <Route
-                        path="/login"
-                        element={<LoginPage />}
-                    />
-                </Route>
-
-                {/* Protected application routes */}
-                <Route element={<ProtectedRoute />}>
-                    <Route element={<MainLayout />}>
-
+                    {/* Public routes */}
+                    <Route element={<PublicRoute />}>
                         <Route
-                            path="/dashboard"
-                            element={<DashboardPage />}
+                            path="/login"
+                            element={<LoginPage />}
                         />
-
-                        <Route
-                            path="/tickets"
-                            element={<MyTicketsPage />}
-                        />
-
-                        <Route
-                            path="/tickets/create"
-                            element={<CreateTicketPage />}
-                        />
-
-                        <Route
-                            path="/tickets/:id"
-                            element={<TicketDetailsPage />}
-                        />
-
-                        {/* Support Queue: Admin and Support Engineer */}
-                        <Route
-                            element={
-                                <RoleProtectedRoute
-                                    allowedRoles={[
-                                        "ADMIN",
-                                        "SUPPORT_ENGINEER",
-                                    ]}
-                                />
-                            }
-                        >
-                            <Route
-                                path="/support-queue"
-                                element={<SupportQueuePage />}
-                            />
-                        </Route>
-
-                        <Route
-                            path="/support"
-                            element={<PlaceholderPage />}
-                        />
-
-                        <Route
-                            path="/users"
-                            element={<PlaceholderPage />}
-                        />
-
-                        <Route
-                            path="/departments"
-                            element={<PlaceholderPage />}
-                        />
-
-                        <Route
-                            path="/reports"
-                            element={<PlaceholderPage />}
-                        />
-
                     </Route>
-                </Route>
 
-                {/* Default route */}
-                <Route
-                    path="/"
-                    element={<Navigate to="/dashboard" replace />}
-                />
+                    {/* Protected application routes */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route element={<MainLayout />}>
 
-                {/* Unknown routes */}
-                <Route
-                    path="*"
-                    element={<Navigate to="/dashboard" replace />}
-                />
+                            <Route
+                                path="/dashboard"
+                                element={<DashboardPage />}
+                            />
 
-            </Routes>
+                            <Route
+                                path="/tickets"
+                                element={<MyTicketsPage />}
+                            />
+
+                            <Route
+                                path="/tickets/create"
+                                element={<CreateTicketPage />}
+                            />
+
+                            <Route
+                                path="/tickets/:id"
+                                element={<TicketDetailsPage />}
+                            />
+
+                            {/* Support Queue: Admin and Support Engineer */}
+                            <Route
+                                element={
+                                    <RoleProtectedRoute
+                                        allowedRoles={[
+                                            "ADMIN",
+                                            "SUPPORT_ENGINEER",
+                                        ]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/support-queue"
+                                    element={<SupportQueuePage />}
+                                />
+                            </Route>
+
+                            {/* Admin-only User Management */}
+                            <Route
+                                element={
+                                    <RoleProtectedRoute
+                                        allowedRoles={["ADMIN"]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/users"
+                                    element={<UserManagementPage />}
+                                />
+
+                                <Route
+                                    path="/departments"
+                                    element={<DepartmentManagementPage />}
+                                />
+                            </Route>
+
+                            {/* Admin and Manager Reports */}
+                            <Route
+                                element={
+                                    <RoleProtectedRoute
+                                        allowedRoles={[
+                                            "ADMIN",
+                                            "MANAGER",
+                                        ]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/reports"
+                                    element={<ReportsAnalyticsPage />}
+                                />
+                            </Route>
+
+                        </Route>
+                    </Route>
+
+                    {/* Default route */}
+                    <Route
+                        path="/"
+                        element={<Navigate to="/dashboard" replace />}
+                    />
+
+                    {/* Unknown routes */}
+                    <Route
+                        path="*"
+                        element={<Navigate to="/dashboard" replace />}
+                    />
+
+                </Routes>
+            </Suspense>
         </BrowserRouter>
     );
 };

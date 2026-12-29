@@ -1,9 +1,9 @@
-
 import React from "react";
 import ReactDOM from "react-dom/client";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import { ToastProvider } from "./components/ui/ToastContext";
 
 import "./index.css";
 
@@ -12,7 +12,9 @@ ReactDOM.createRoot(
 ).render(
   <React.StrictMode>
     <AuthProvider>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </AuthProvider>
   </React.StrictMode>
 );
