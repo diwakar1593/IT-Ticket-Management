@@ -69,8 +69,23 @@ export default function UserManagementPage() {
 
             setError("");
 
-            const response = await userService.getUsers(0, 100);
-            setUsers(response.content ?? []);
+            const firstPage = await userService.getUsers(0, 100);
+            const allUsers = [...(firstPage.content ?? [])];
+
+            if (firstPage.totalPages > 1) {
+                const remainingPages = await Promise.all(
+                    Array.from(
+                        { length: firstPage.totalPages - 1 },
+                        (_, index) => userService.getUsers(index + 1, 100)
+                    )
+                );
+
+                remainingPages.forEach((page) => {
+                    allUsers.push(...(page.content ?? []));
+                });
+            }
+
+            setUsers(allUsers);
         } catch (err) {
             console.error("Failed to load users:", err);
             setError("Unable to load users. Please try again.");

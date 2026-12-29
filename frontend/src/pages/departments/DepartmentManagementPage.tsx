@@ -61,8 +61,24 @@ export default function DepartmentManagementPage() {
 
             setError("");
 
-            const response = await departmentService.getDepartments(0, 100);
-            setDepartments(response.content ?? []);
+            const firstPage = await departmentService.getDepartments(0, 100);
+            const allDepartments = [...(firstPage.content ?? [])];
+
+            if (firstPage.totalPages > 1) {
+                const remainingPages = await Promise.all(
+                    Array.from(
+                        { length: firstPage.totalPages - 1 },
+                        (_, index) =>
+                            departmentService.getDepartments(index + 1, 100)
+                    )
+                );
+
+                remainingPages.forEach((page) => {
+                    allDepartments.push(...(page.content ?? []));
+                });
+            }
+
+            setDepartments(allDepartments);
         } catch (err) {
             console.error("Failed to load departments:", err);
             setError("Unable to load departments. Please try again.");

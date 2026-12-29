@@ -30,13 +30,32 @@ const TicketComments = ({ ticketId }: TicketCommentsProps) => {
       setLoading(true);
       setError("");
 
-      const response = await ticketActivityService.getComments(
+      const firstPage = await ticketActivityService.getComments(
         ticketId,
         0,
-        20
+        100
       );
 
-      setComments(response.content);
+      const allItems = [...(firstPage.content ?? [])];
+
+      if (firstPage.totalPages > 1) {
+        const remainingPages = await Promise.all(
+          Array.from(
+            { length: firstPage.totalPages - 1 },
+            (_, index) => ticketActivityService.getComments(
+              ticketId,
+              index + 1,
+              100
+            )
+          )
+        );
+
+        remainingPages.forEach((page) => {
+          allItems.push(...(page.content ?? []));
+        });
+      }
+
+      setComments(allItems);
     } catch (err) {
       console.error("Failed to load comments:", err);
       setError("Unable to load ticket comments.");

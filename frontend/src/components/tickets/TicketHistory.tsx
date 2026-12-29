@@ -25,13 +25,32 @@ const TicketHistory = ({ ticketId }: TicketHistoryProps) => {
       setLoading(true);
       setError("");
 
-      const response = await ticketActivityService.getHistory(
+      const firstPage = await ticketActivityService.getHistory(
         ticketId,
         0,
-        20
+        100
       );
 
-      setHistory(response.content);
+      const allItems = [...(firstPage.content ?? [])];
+
+      if (firstPage.totalPages > 1) {
+        const remainingPages = await Promise.all(
+          Array.from(
+            { length: firstPage.totalPages - 1 },
+            (_, index) => ticketActivityService.getHistory(
+              ticketId,
+              index + 1,
+              100
+            )
+          )
+        );
+
+        remainingPages.forEach((page) => {
+          allItems.push(...(page.content ?? []));
+        });
+      }
+
+      setHistory(allItems);
     } catch (err) {
       console.error("Failed to load ticket history:", err);
       setError("Unable to load ticket activity history.");

@@ -135,6 +135,8 @@ const TicketDetailsPage = () => {
     const [error, setError] = useState("");
     const [refreshError, setRefreshError] = useState("");
     const [copied, setCopied] = useState(false);
+    const [assignmentHistoryRefreshKey, setAssignmentHistoryRefreshKey] =
+        useState(0);
 
     const loadTicket = useCallback(async (showPageLoader = true) => {
         if (!id) {
@@ -179,6 +181,7 @@ const TicketDetailsPage = () => {
 
     const refreshTicket = async () => {
         await loadTicket(false);
+        setAssignmentHistoryRefreshKey((key) => key + 1);
     };
 
     const handleCopyTicketId = async () => {
@@ -520,6 +523,7 @@ const TicketDetailsPage = () => {
 
                     <TicketAssignmentHistory
                         ticketId={ticket.id}
+                        refreshKey={assignmentHistoryRefreshKey}
                     />
                 </div>
             )}
