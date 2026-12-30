@@ -1,6 +1,5 @@
 
 import { NavLink } from "react-router-dom";
-
 import {
     LayoutDashboard,
     Ticket,
@@ -12,7 +11,6 @@ import {
     ChevronLeft,
     X,
 } from "lucide-react";
-
 import type { ElementType } from "react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -98,7 +96,6 @@ const Sidebar = ({
 
     return (
         <>
-            {/* Mobile backdrop */}
             {mobileOpen && (
                 <button
                     type="button"
@@ -135,23 +132,21 @@ const Sidebar = ({
                             <h1 className="whitespace-nowrap text-lg font-bold tracking-tight">
                                 ITSM Portal
                             </h1>
-                            <p className="whitespace-nowrap text-xs text-slate-400">
+                            <p className="whitespace-nowrap text-xs text-slate-300">
                                 Ticket Management
                             </p>
                         </div>
                     </div>
 
-                    {/* Mobile close */}
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Close sidebar"
-                        className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:hidden"
+                        className="rounded-lg p-2 text-slate-300 transition hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:hidden"
                     >
                         <X size={20} />
                     </button>
 
-                    {/* Desktop collapse */}
                     {!collapsed && (
                         <button
                             type="button"
@@ -159,7 +154,7 @@ const Sidebar = ({
                             aria-label="Collapse sidebar"
                             aria-expanded={!collapsed}
                             title="Collapse sidebar"
-                            className="hidden rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:block"
+                            className="hidden rounded-lg p-2 text-slate-300 transition hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:block"
                         >
                             <ChevronLeft size={19} />
                         </button>
@@ -173,21 +168,22 @@ const Sidebar = ({
                         onClick={onToggleCollapse}
                         aria-label="Expand sidebar"
                         title="Expand sidebar"
-                        className="hidden h-12 items-center justify-center text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:flex"
+                        className="hidden h-12 items-center justify-center text-slate-300 transition hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:flex"
                     >
                         <ChevronLeft size={19} className="rotate-180" />
                     </button>
                 )}
 
-                {/* Navigation */}
+                {/* Main navigation */}
                 <nav
+                    id="main-navigation"
                     aria-label="Main navigation"
                     className="flex-1 space-y-2 overflow-y-auto px-3 py-6"
                 >
                     <p
                         className={`
                             mb-4 px-3 text-xs font-semibold uppercase
-                            tracking-wider text-slate-500
+                            tracking-wider text-slate-300
                             ${collapsed ? "md:hidden" : ""}
                         `}
                     >
@@ -211,7 +207,7 @@ const Sidebar = ({
                                     px-3 py-3 text-sm font-medium
                                     transition-all duration-200
                                     focus-visible:outline-none focus-visible:ring-2
-                                    focus-visible:ring-inset focus-visible:ring-blue-400
+                                    focus-visible:ring-inset focus-visible:ring-blue-300
                                     ${
                                         isActive
                                             ? "bg-blue-600 text-white shadow-md shadow-blue-950/30"
@@ -242,7 +238,7 @@ const Sidebar = ({
                             collapsed ? "md:hidden" : ""
                         }`}
                     >
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-300">
                             Signed in as
                         </p>
 
@@ -252,7 +248,7 @@ const Sidebar = ({
                     </div>
 
                     <div
-                        className={`text-xs text-slate-500 ${
+                        className={`text-xs text-slate-300 ${
                             collapsed ? "md:text-center" : ""
                         }`}
                     >

@@ -314,7 +314,7 @@ export default function UserManagementPage() {
                             <div className="relative">
                                 <Search
                                     size={17}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                                 />
 
                                 <input

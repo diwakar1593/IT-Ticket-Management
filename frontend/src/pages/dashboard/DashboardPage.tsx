@@ -292,7 +292,11 @@ const DashboardPage = () => {
 
     if (loading && tickets.length === 0) {
         return (
-            <div className="space-y-6">
+            <div
+                id="main-content"
+                tabIndex={-1}
+                className="space-y-6 outline-none focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2"
+            >
                 <PageHeader
                     title="Dashboard"
                     description="Monitor and manage your IT support activities."
@@ -303,7 +307,11 @@ const DashboardPage = () => {
     }
 
     return (
-        <div className="space-y-6">
+        <div
+            id="main-content"
+            tabIndex={-1}
+            className="space-y-6 outline-none focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2"
+        >
 
             {/* Page heading */}
             <PageHeader
@@ -681,7 +689,7 @@ const DashboardPage = () => {
 
                         <ArrowRight
                             size={19}
-                            className="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600"
+                            className="shrink-0 text-slate-500 transition group-hover:translate-x-1 group-hover:text-blue-600"
                         />
                     </button>
 
@@ -708,14 +716,14 @@ const DashboardPage = () => {
 
                         <ArrowRight
                             size={19}
-                            className="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-emerald-600"
+                            className="shrink-0 text-slate-500 transition group-hover:translate-x-1 group-hover:text-emerald-600"
                         />
                     </button>
                 </div>
             </section>
 
             {/* Last updated information */}
-            <div className="flex items-center justify-end gap-2 text-xs text-slate-400">
+            <div className="flex items-center justify-end gap-2 text-xs text-slate-500">
                 <CalendarClock size={14} />
                 Dashboard data is refreshed when you select Refresh.
             </div>

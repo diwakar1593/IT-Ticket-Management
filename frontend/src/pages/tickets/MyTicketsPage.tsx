@@ -314,7 +314,7 @@ const MyTicketsPage = () => {
                             <div className="relative">
                                 <Search
                                     size={17}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                                 />
 
                                 <input
@@ -326,7 +326,7 @@ const MyTicketsPage = () => {
                                         setPage(0);
                                     }}
                                     placeholder="Ticket number, title..."
-                                    className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                                 />
                             </div>
                         </div>
@@ -571,7 +571,7 @@ const MyTicketsPage = () => {
                                                         openTicket(ticket.id)
                                                     }
                                                     aria-label={`Open ticket ${ticket.ticketNumber}`}
-                                                    className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+                                                    className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
                                                 >
                                                     <ArrowUpRight size={19} />
                                                 </button>
@@ -780,7 +780,7 @@ const MobileDetail = ({
     value: string;
 }) => (
     <div className="min-w-0">
-        <p className="flex items-center gap-1.5 text-xs text-slate-400">
+        <p className="flex items-center gap-1.5 text-xs text-slate-500">
             {icon}
             {label}
         </p>

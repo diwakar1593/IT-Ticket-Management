@@ -169,14 +169,14 @@ const TicketComments = ({ ticketId }: TicketCommentsProps) => {
           <div className="rounded-lg border border-dashed border-slate-300 py-8 text-center">
             <MessageSquare
               size={28}
-              className="mx-auto mb-2 text-slate-400"
+              className="mx-auto mb-2 text-slate-500"
             />
 
             <p className="text-sm font-medium text-slate-600">
               No comments yet
             </p>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Be the first to add a comment.
             </p>
           </div>
@@ -235,7 +235,7 @@ const TicketComments = ({ ticketId }: TicketCommentsProps) => {
           className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
 
-        <div className="mt-1 flex justify-between text-xs text-slate-400">
+        <div className="mt-1 flex justify-between text-xs text-slate-500">
           <span>Maximum 5000 characters</span>
           <span>{commentText.length}/5000</span>
         </div>
@@ -250,7 +250,7 @@ const TicketComments = ({ ticketId }: TicketCommentsProps) => {
           Mark as internal comment
         </label>
 
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           Internal comments should only be visible to authorized support staff.
         </p>
 

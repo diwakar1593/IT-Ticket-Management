@@ -90,7 +90,7 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
                     disabled
                     aria-label="Notifications coming soon"
                     title="Notifications coming soon"
-                    className="relative cursor-not-allowed rounded-lg p-2 text-slate-400 opacity-60"
+                    className="relative cursor-not-allowed rounded-lg p-2 text-slate-500 opacity-60"
                 >
                     <Bell size={20} />
                 </button>
@@ -120,6 +120,7 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
                 <button
                     type="button"
                     onClick={handleLogout}
+                    aria-label="Logout"
                     className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
                     <LogOut size={17} />

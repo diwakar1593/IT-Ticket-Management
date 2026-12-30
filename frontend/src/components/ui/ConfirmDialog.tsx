@@ -98,7 +98,7 @@ export default function ConfirmDialog({
                         onClick={onClose}
                         disabled={loading}
                         aria-label="Close confirmation dialog"
-                        className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <X size={19} />
                     </button>

@@ -79,7 +79,7 @@ const InformationItem = ({
         </div>
 
         <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 {label}
             </p>
 
@@ -380,7 +380,7 @@ const TicketDetailsPage = () => {
                             </p>
 
                             <div className="mt-4 flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-medium text-slate-400">
+                                <span className="text-xs font-medium text-slate-500">
                                     Ticket ID
                                 </span>
 
@@ -414,7 +414,7 @@ const TicketDetailsPage = () => {
 
                 <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                     <div className="p-5">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                             Current Status
                         </p>
                         <div className="mt-2">
@@ -423,21 +423,21 @@ const TicketDetailsPage = () => {
                     </div>
 
                     <div className="p-5">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                             Assigned Engineer
                         </p>
                         <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
-                            <User size={16} className="text-slate-400" />
+                            <User size={16} className="text-slate-500" />
                             {ticket.assignedToName || "Not assigned"}
                         </p>
                     </div>
 
                     <div className="p-5">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                             Last Updated
                         </p>
                         <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
-                            <Clock size={16} className="text-slate-400" />
+                            <Clock size={16} className="text-slate-500" />
                             {formatDate(ticket.updatedAt)}
                         </p>
                     </div>

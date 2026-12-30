@@ -1,6 +1,10 @@
 
-import { useEffect, useState } from "react";
-import { AlertCircle, LoaderCircle, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+    AlertCircle,
+    LoaderCircle,
+    X,
+} from "lucide-react";
 
 import departmentService from "../../services/departmentService";
 
@@ -40,14 +44,62 @@ export default function DepartmentFormModal({
     const [saving, setSaving] = useState(false);
     const [apiError, setApiError] = useState("");
 
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+
     useEffect(() => {
         if (department) {
             setForm({
                 name: department.name,
                 description: department.description ?? "",
             });
+        } else {
+            setForm(INITIAL_FORM);
         }
     }, [department]);
+
+    // Escape-key support and initial focus.
+    useEffect(() => {
+        closeButtonRef.current?.focus();
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && !saving) {
+                event.preventDefault();
+                onClose();
+            }
+
+            if (event.key === "Tab" && dialogRef.current) {
+                const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+                    'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'
+                );
+
+                if (focusable.length === 0) return;
+
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+
+                if (
+                    event.shiftKey &&
+                    document.activeElement === first
+                ) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (
+                    !event.shiftKey &&
+                    document.activeElement === last
+                ) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [saving, onClose]);
 
     const updateField = (
         field: keyof DepartmentFormData,
@@ -72,7 +124,8 @@ export default function DepartmentFormModal({
         if (!form.name.trim()) {
             nextErrors.name = "Department name is required.";
         } else if (form.name.trim().length > 100) {
-            nextErrors.name = "Department name cannot exceed 100 characters.";
+            nextErrors.name =
+                "Department name cannot exceed 100 characters.";
         }
 
         if (form.description.length > 500) {
@@ -90,9 +143,7 @@ export default function DepartmentFormModal({
     ) => {
         event.preventDefault();
 
-        if (!validate()) {
-            return;
-        }
+        if (!validate()) return;
 
         try {
             setSaving(true);
@@ -121,7 +172,11 @@ export default function DepartmentFormModal({
         } catch (error: unknown) {
             let message = "";
 
-            if (typeof error === "object" && error !== null && "response" in error) {
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "response" in error
+            ) {
                 const response = (
                     error as {
                         response?: {
@@ -152,12 +207,24 @@ export default function DepartmentFormModal({
         "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white shadow-2xl">
-
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+            role="presentation"
+        >
+            <div
+                ref={dialogRef}
+                className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="department-form-title"
+                tabIndex={-1}
+            >
                 <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
                     <div>
-                        <h2 className="text-lg font-bold text-slate-900">
+                        <h2
+                            id="department-form-title"
+                            className="text-lg font-bold text-slate-900"
+                        >
                             {isEditing
                                 ? "Edit Department"
                                 : "Create Department"}
@@ -171,10 +238,12 @@ export default function DepartmentFormModal({
                     </div>
 
                     <button
+                        ref={closeButtonRef}
                         type="button"
                         onClick={onClose}
                         disabled={saving}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                        aria-label="Close department form"
+                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50"
                     >
                         <X size={19} />
                     </button>
@@ -182,20 +251,29 @@ export default function DepartmentFormModal({
 
                 <form onSubmit={handleSubmit} noValidate>
                     <div className="space-y-5 p-6">
-
                         {apiError && (
-                            <div className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                                <AlertCircle size={18} className="shrink-0" />
+                            <div
+                                className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                                role="alert"
+                            >
+                                <AlertCircle
+                                    size={18}
+                                    className="shrink-0"
+                                />
                                 <span>{apiError}</span>
                             </div>
                         )}
 
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                            <label
+                                htmlFor="department-name"
+                                className="mb-1.5 block text-sm font-medium text-slate-700"
+                            >
                                 Department Name *
                             </label>
 
                             <input
+                                id="department-name"
                                 value={form.name}
                                 onChange={(event) =>
                                     updateField("name", event.target.value)
@@ -203,6 +281,8 @@ export default function DepartmentFormModal({
                                 maxLength={100}
                                 placeholder="Enter department name"
                                 className={inputClass}
+                                disabled={saving}
+                                aria-invalid={Boolean(errors.name)}
                             />
 
                             {errors.name && (
@@ -214,24 +294,32 @@ export default function DepartmentFormModal({
 
                         <div>
                             <div className="mb-1.5 flex items-center justify-between">
-                                <label className="text-sm font-medium text-slate-700">
+                                <label
+                                    htmlFor="department-description"
+                                    className="text-sm font-medium text-slate-700"
+                                >
                                     Description
                                 </label>
 
-                                <span className="text-xs text-slate-400">
+                                <span className="text-xs text-slate-500">
                                     {form.description.length}/500
                                 </span>
                             </div>
 
                             <textarea
+                                id="department-description"
                                 value={form.description}
                                 onChange={(event) =>
-                                    updateField("description", event.target.value)
+                                    updateField(
+                                        "description",
+                                        event.target.value
+                                    )
                                 }
                                 maxLength={500}
                                 rows={4}
                                 placeholder="Enter department description (optional)"
                                 className={`${inputClass} resize-y`}
+                                disabled={saving}
                             />
 
                             {errors.description && (

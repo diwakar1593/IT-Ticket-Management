@@ -60,6 +60,22 @@ export default function UserFormModal({
     const [errors, setErrors] = useState<FormErrors>({});
     const [apiError, setApiError] = useState("");
 
+    // Close the modal when Escape is pressed.
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape" && !saving) {
+                event.preventDefault();
+                onClose();
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [saving, onClose]);
+
     // Populate form when editing an existing user.
     useEffect(() => {
         if (user) {
@@ -217,18 +233,18 @@ export default function UserFormModal({
         } catch (error: unknown) {
             const responseData =
                 typeof error === "object" &&
-                error !== null &&
-                "response" in error
+                    error !== null &&
+                    "response" in error
                     ? (
-                          error as {
-                              response?: {
-                                  data?: {
-                                      message?: string;
-                                      detail?: string;
-                                  };
-                              };
-                          }
-                      ).response?.data
+                        error as {
+                            response?: {
+                                data?: {
+                                    message?: string;
+                                    detail?: string;
+                                };
+                            };
+                        }
+                    ).response?.data
                     : undefined;
 
             const message =
@@ -274,6 +290,7 @@ export default function UserFormModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="user-form-title"
+                tabIndex={-1}
             >
                 {/* Modal Header */}
                 <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
@@ -477,7 +494,7 @@ export default function UserFormModal({
                                             (department) =>
                                                 department.active ||
                                                 department.id ===
-                                                    form.departmentId
+                                                form.departmentId
                                         )
                                         .map((department) => (
                                             <option
@@ -544,8 +561,8 @@ export default function UserFormModal({
                             {saving
                                 ? "Saving..."
                                 : isEditing
-                                  ? "Save Changes"
-                                  : "Create User"}
+                                    ? "Save Changes"
+                                    : "Create User"}
                         </button>
                     </div>
                 </form>

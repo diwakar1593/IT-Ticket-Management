@@ -1,0 +1,271 @@
+<testsuites id="" name="" tests="116" failures="0" skipped="0" errors="0" time="314.438062">
+<testsuite name="accessibility.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="5" failures="0" skipped="0" time="24.478" errors="0">
+<testcase name="Accessibility — Public Pages › ACC-001 — Login page WCAG accessibility" classname="accessibility.spec.ts" time="2.182">
+</testcase>
+<testcase name="Accessibility — Employee › ACC-002 — Employee pages WCAG accessibility" classname="accessibility.spec.ts" time="4.413">
+</testcase>
+<testcase name="Accessibility — Support Engineer › ACC-003 — Support Engineer pages WCAG accessibility" classname="accessibility.spec.ts" time="5.621">
+</testcase>
+<testcase name="Accessibility — Admin › ACC-004 — Admin pages WCAG accessibility" classname="accessibility.spec.ts" time="7.26">
+</testcase>
+<testcase name="Accessibility — Manager › ACC-005 — Manager pages WCAG accessibility" classname="accessibility.spec.ts" time="5.002">
+</testcase>
+</testsuite>
+<testsuite name="authentication.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="17" failures="0" skipped="0" time="29.567" errors="0">
+<testcase name="Authentication › TC-004 — validates required login fields" classname="authentication.spec.ts" time="1.109">
+</testcase>
+<testcase name="Authentication › TC-002 — rejects invalid credentials" classname="authentication.spec.ts" time="1.156">
+</testcase>
+<testcase name="Authentication › TC-008 — logs out and protects the dashboard" classname="authentication.spec.ts" time="1.768">
+</testcase>
+<testcase name="Role-based route access › EMPLOYEE — allowed routes" classname="authentication.spec.ts" time="2.013">
+</testcase>
+<testcase name="Role-based route access › EMPLOYEE — denies /support-queue" classname="authentication.spec.ts" time="1.632">
+</testcase>
+<testcase name="Role-based route access › EMPLOYEE — denies /users" classname="authentication.spec.ts" time="1.264">
+</testcase>
+<testcase name="Role-based route access › EMPLOYEE — denies /departments" classname="authentication.spec.ts" time="1.76">
+</testcase>
+<testcase name="Role-based route access › EMPLOYEE — denies /reports" classname="authentication.spec.ts" time="1.906">
+</testcase>
+<testcase name="Role-based route access › SUPPORT_ENGINEER — allowed routes" classname="authentication.spec.ts" time="2.542">
+</testcase>
+<testcase name="Role-based route access › SUPPORT_ENGINEER — denies /users" classname="authentication.spec.ts" time="1.662">
+</testcase>
+<testcase name="Role-based route access › SUPPORT_ENGINEER — denies /departments" classname="authentication.spec.ts" time="1.71">
+</testcase>
+<testcase name="Role-based route access › SUPPORT_ENGINEER — denies /reports" classname="authentication.spec.ts" time="1.445">
+</testcase>
+<testcase name="Role-based route access › ADMIN — allowed routes" classname="authentication.spec.ts" time="2.61">
+</testcase>
+<testcase name="Role-based route access › MANAGER — allowed routes" classname="authentication.spec.ts" time="2.132">
+</testcase>
+<testcase name="Role-based route access › MANAGER — denies /support-queue" classname="authentication.spec.ts" time="1.408">
+</testcase>
+<testcase name="Role-based route access › MANAGER — denies /users" classname="authentication.spec.ts" time="1.698">
+</testcase>
+<testcase name="Role-based route access › MANAGER — denies /departments" classname="authentication.spec.ts" time="1.752">
+</testcase>
+</testsuite>
+<testsuite name="department-management.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="20" failures="0" skipped="0" time="55.203" errors="0">
+<testcase name="Department Management › TC-DEPT-001 — Admin can open Department Management" classname="department-management.spec.ts" time="2.251">
+</testcase>
+<testcase name="Department Management › TC-DEPT-002 — Department list loads successfully" classname="department-management.spec.ts" time="2.779">
+</testcase>
+<testcase name="Department Management › TC-DEPT-003 — Department summary cards are displayed" classname="department-management.spec.ts" time="1.887">
+</testcase>
+<testcase name="Department Management › TC-DEPT-004 — Search departments by name" classname="department-management.spec.ts" time="3.382">
+</testcase>
+<testcase name="Department Management › TC-DEPT-005 — Search departments by description" classname="department-management.spec.ts" time="2.866">
+</testcase>
+<testcase name="Department Management › TC-DEPT-006 — Displays empty state for unmatched search" classname="department-management.spec.ts" time="2.041">
+</testcase>
+<testcase name="Department Management › TC-DEPT-007 — Filter departments by active status" classname="department-management.spec.ts" time="2.644">
+</testcase>
+<testcase name="Department Management › TC-DEPT-008 — Filter departments by inactive status" classname="department-management.spec.ts" time="2.088">
+</testcase>
+<testcase name="Department Management › TC-DEPT-009 — Clear filters restores department list" classname="department-management.spec.ts" time="1.888">
+</testcase>
+<testcase name="Department Management › TC-DEPT-010 — Admin creates a department successfully" classname="department-management.spec.ts" time="3.201">
+</testcase>
+<testcase name="Department Management › TC-DEPT-011 — Department name is mandatory" classname="department-management.spec.ts" time="2.287">
+</testcase>
+<testcase name="Department Management › TC-DEPT-012 — Department name maximum length is enforced" classname="department-management.spec.ts" time="1.834">
+</testcase>
+<testcase name="Department Management › TC-DEPT-013 — Department description maximum length is enforced" classname="department-management.spec.ts" time="2.537">
+</testcase>
+<testcase name="Department Management › TC-DEPT-014 — Duplicate department name is rejected" classname="department-management.spec.ts" time="3.201">
+</testcase>
+<testcase name="Department Management › TC-DEPT-015 — Admin edits department details" classname="department-management.spec.ts" time="3.333">
+</testcase>
+<testcase name="Department Management › TC-DEPT-016 — Editing department to an existing name is rejected" classname="department-management.spec.ts" time="4.032">
+</testcase>
+<testcase name="Department Management › TC-DEPT-017 — Admin deactivates and reactivates a department" classname="department-management.spec.ts" time="3.34">
+</testcase>
+<testcase name="Department Management › TC-DEPT-018 — Employee cannot access Department Management" classname="department-management.spec.ts" time="3.505">
+</testcase>
+<testcase name="Department Management › TC-DEPT-019 — Support Engineer cannot access Department Management" classname="department-management.spec.ts" time="2.667">
+</testcase>
+<testcase name="Department Management › TC-DEPT-020 — Manager cannot access Department Management" classname="department-management.spec.ts" time="3.44">
+</testcase>
+</testsuite>
+<testsuite name="keyboard-accessibility.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="7" failures="0" skipped="0" time="12.176" errors="0">
+<testcase name="Keyboard Accessibility — Login › KEY-001 — login fields support keyboard navigation" classname="keyboard-accessibility.spec.ts" time="1.193">
+</testcase>
+<testcase name="Keyboard Accessibility — Login › KEY-002 — login controls display visible focus" classname="keyboard-accessibility.spec.ts" time="1.025">
+</testcase>
+<testcase name="Keyboard Accessibility — Employee › KEY-003 — dashboard supports keyboard navigation" classname="keyboard-accessibility.spec.ts" time="1.302">
+</testcase>
+<testcase name="Keyboard Accessibility — Employee › KEY-004 — sidebar navigation links are keyboard focusable" classname="keyboard-accessibility.spec.ts" time="1.8">
+</testcase>
+<testcase name="Keyboard Accessibility — Employee › KEY-005 — Create Ticket form controls support keyboard focus" classname="keyboard-accessibility.spec.ts" time="2.538">
+</testcase>
+<testcase name="Keyboard Accessibility — Admin Dialogs › KEY-006 — user creation dialog opens and closes with keyboard" classname="keyboard-accessibility.spec.ts" time="2.373">
+</testcase>
+<testcase name="Keyboard Accessibility — Admin Dialogs › KEY-007 — department dialog opens and closes with keyboard" classname="keyboard-accessibility.spec.ts" time="1.945">
+</testcase>
+</testsuite>
+<testsuite name="reports-analytics.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="13" failures="0" skipped="0" time="26.012" errors="0">
+<testcase name="Reports &amp; Analytics › TC-REPORT-001 — displays Reports &amp; Analytics page" classname="reports-analytics.spec.ts" time="2.178">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-002 — displays all KPI cards" classname="reports-analytics.spec.ts" time="1.847">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-003 — displays all date range options" classname="reports-analytics.spec.ts" time="1.63">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-004 — filters reports by last 7 days" classname="reports-analytics.spec.ts" time="2.234">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-005 — filters reports by last 30 days" classname="reports-analytics.spec.ts" time="2.223">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-006 — filters reports by last 90 days" classname="reports-analytics.spec.ts" time="2.162">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-007 — displays all available records" classname="reports-analytics.spec.ts" time="1.651">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-008 — displays ticket analysis sections" classname="reports-analytics.spec.ts" time="2.429">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-009 — displays recent tickets section" classname="reports-analytics.spec.ts" time="2.096">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-010 — refreshes report data" classname="reports-analytics.spec.ts" time="1.696">
+</testcase>
+<testcase name="Reports &amp; Analytics › TC-REPORT-011 — displays reporting period information" classname="reports-analytics.spec.ts" time="1.777">
+</testcase>
+<testcase name="Reports role access › TC-REPORT-012 — Manager can access Reports" classname="reports-analytics.spec.ts" time="2.233">
+</testcase>
+<testcase name="Reports role access › TC-REPORT-013 — Employee cannot access Reports" classname="reports-analytics.spec.ts" time="1.856">
+</testcase>
+</testsuite>
+<testsuite name="responsive.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="15" failures="0" skipped="0" time="27.952" errors="0">
+<testcase name="Responsive UI — Login › Mobile — login page fits screen" classname="responsive.spec.ts" time="0.925">
+</testcase>
+<testcase name="Responsive UI — Login › Tablet — login page fits screen" classname="responsive.spec.ts" time="0.824">
+</testcase>
+<testcase name="Responsive UI — Login › Desktop — login page fits screen" classname="responsive.spec.ts" time="0.731">
+</testcase>
+<testcase name="Responsive UI — Employee › Mobile — Employee pages fit screen" classname="responsive.spec.ts" time="1.51">
+</testcase>
+<testcase name="Responsive UI — Employee › Tablet — Employee pages fit screen" classname="responsive.spec.ts" time="2.14">
+</testcase>
+<testcase name="Responsive UI — Employee › Desktop — Employee pages fit screen" classname="responsive.spec.ts" time="1.991">
+</testcase>
+<testcase name="Responsive UI — Support Engineer › Mobile — Support pages fit screen" classname="responsive.spec.ts" time="1.955">
+</testcase>
+<testcase name="Responsive UI — Support Engineer › Tablet — Support pages fit screen" classname="responsive.spec.ts" time="2.295">
+</testcase>
+<testcase name="Responsive UI — Support Engineer › Desktop — Support pages fit screen" classname="responsive.spec.ts" time="2.372">
+</testcase>
+<testcase name="Responsive UI — Admin › Mobile — Admin pages fit screen" classname="responsive.spec.ts" time="2.373">
+</testcase>
+<testcase name="Responsive UI — Admin › Tablet — Admin pages fit screen" classname="responsive.spec.ts" time="1.996">
+</testcase>
+<testcase name="Responsive UI — Admin › Desktop — Admin pages fit screen" classname="responsive.spec.ts" time="2.936">
+</testcase>
+<testcase name="Responsive UI — Manager › Mobile — Manager pages fit screen" classname="responsive.spec.ts" time="1.994">
+</testcase>
+<testcase name="Responsive UI — Manager › Tablet — Manager pages fit screen" classname="responsive.spec.ts" time="2.05">
+</testcase>
+<testcase name="Responsive UI — Manager › Desktop — Manager pages fit screen" classname="responsive.spec.ts" time="1.86">
+</testcase>
+</testsuite>
+<testsuite name="ticket-assignment.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="6" failures="0" skipped="0" time="28.574" errors="0">
+<testcase name="Ticket Assignment Management › TC-ASSIGN-001 — Admin assigns a ticket to a Support Engineer" classname="ticket-assignment.spec.ts" time="5.119">
+</testcase>
+<testcase name="Ticket Assignment Management › TC-ASSIGN-002 — Admin reassigns a ticket to another Support Engineer" classname="ticket-assignment.spec.ts" time="5.959">
+</testcase>
+<testcase name="Ticket Assignment Management › TC-ASSIGN-003 — assignment history records assignment and reassignment" classname="ticket-assignment.spec.ts" time="5.834">
+</testcase>
+<testcase name="Ticket Assignment Management › TC-ASSIGN-004 — Admin unassigns an assigned ticket" classname="ticket-assignment.spec.ts" time="5.307">
+</testcase>
+<testcase name="Ticket Assignment Management › TC-ASSIGN-005 — Support Engineer cannot access an unassigned ticket" classname="ticket-assignment.spec.ts" time="3.832">
+</testcase>
+<testcase name="Ticket Assignment Management › TC-ASSIGN-006 — Employee cannot see assignment controls" classname="ticket-assignment.spec.ts" time="2.523">
+</testcase>
+</testsuite>
+<testsuite name="ticket-comments.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="6" failures="0" skipped="0" time="28.516" errors="0">
+<testcase name="Ticket Comments and Internal Notes › TC-COMMENT-001 — Employee adds a public comment" classname="ticket-comments.spec.ts" time="4.312">
+</testcase>
+<testcase name="Ticket Comments and Internal Notes › TC-COMMENT-002 — Empty comment cannot be submitted" classname="ticket-comments.spec.ts" time="2.347">
+</testcase>
+<testcase name="Ticket Comments and Internal Notes › TC-COMMENT-003 — Comment character limit is enforced" classname="ticket-comments.spec.ts" time="3.883">
+</testcase>
+<testcase name="Ticket Comments and Internal Notes › TC-COMMENT-004 — Admin adds an internal comment" classname="ticket-comments.spec.ts" time="5.98">
+</testcase>
+<testcase name="Ticket Comments and Internal Notes › TC-COMMENT-005 — Employee cannot create an internal comment" classname="ticket-comments.spec.ts" time="3.788">
+</testcase>
+<testcase name="Ticket Comments and Internal Notes › TC-COMMENT-006 — Employee cannot view internal comments" classname="ticket-comments.spec.ts" time="8.206">
+</testcase>
+</testsuite>
+<testsuite name="ticket-lifecycle.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="6" failures="0" skipped="0" time="24.581" errors="0">
+<testcase name="Ticket Details and Lifecycle › TC-LIFE-001 — opens newly created ticket details" classname="ticket-lifecycle.spec.ts" time="2.027">
+</testcase>
+<testcase name="Ticket Details and Lifecycle › TC-LIFE-002 — displays ticket information" classname="ticket-lifecycle.spec.ts" time="2.903">
+</testcase>
+<testcase name="Ticket Details and Lifecycle › TC-LIFE-003 — adds a public comment" classname="ticket-lifecycle.spec.ts" time="4.125">
+</testcase>
+<testcase name="Ticket Details and Lifecycle › TC-LIFE-004 — displays activity history" classname="ticket-lifecycle.spec.ts" time="2.215">
+</testcase>
+<testcase name="Ticket Details and Lifecycle › TC-LIFE-005 — admin assigns ticket and support engineer changes NEW to OPEN" classname="ticket-lifecycle.spec.ts" time="6.261">
+</testcase>
+<testcase name="Ticket Details and Lifecycle › TC-LIFE-006 — completes the ticket status lifecycle" classname="ticket-lifecycle.spec.ts" time="7.05">
+<system-out>
+<![CDATA[Successfully updated ticket to OPEN
+Verified transition to OPEN
+Successfully updated ticket to IN_PROGRESS
+Verified transition to IN_PROGRESS
+Successfully updated ticket to PENDING
+Verified transition to PENDING
+Successfully updated ticket to IN_PROGRESS
+Verified transition to IN_PROGRESS
+Successfully updated ticket to RESOLVED
+Verified transition to RESOLVED
+Successfully updated ticket to CLOSED
+Verified transition to CLOSED
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="ticket-workflow.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="8" failures="0" skipped="0" time="17.798" errors="0">
+<testcase name="Ticket Creation Workflow › TC-TICKET-001 — displays ticket creation form" classname="ticket-workflow.spec.ts" time="2.014">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-002 — loads categories and priorities" classname="ticket-workflow.spec.ts" time="2.137">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-003 — validates mandatory fields" classname="ticket-workflow.spec.ts" time="2.005">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-004 — validates minimum title length" classname="ticket-workflow.spec.ts" time="2.503">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-005 — validates minimum description length" classname="ticket-workflow.spec.ts" time="2.337">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-006 — creates a ticket successfully" classname="ticket-workflow.spec.ts" time="2.692">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-007 — cancel returns to My Tickets" classname="ticket-workflow.spec.ts" time="1.764">
+</testcase>
+<testcase name="Ticket Creation Workflow › TC-TICKET-008 — back navigation returns to My Tickets" classname="ticket-workflow.spec.ts" time="2.346">
+</testcase>
+</testsuite>
+<testsuite name="user-management.spec.ts" timestamp="2026-12-30T11:14:33.037Z" hostname="chromium" tests="13" failures="0" skipped="0" time="33.618" errors="0">
+<testcase name="User Management › TC-USER-001 — Admin can open User Management" classname="user-management.spec.ts" time="2.222">
+</testcase>
+<testcase name="User Management › TC-USER-002 — User list loads successfully" classname="user-management.spec.ts" time="1.842">
+</testcase>
+<testcase name="User Management › TC-USER-003 — Search users by name" classname="user-management.spec.ts" time="1.967">
+</testcase>
+<testcase name="User Management › TC-USER-004 — Search users by email" classname="user-management.spec.ts" time="2.311">
+</testcase>
+<testcase name="User Management › TC-USER-005 — Search users by employee ID" classname="user-management.spec.ts" time="2.314">
+</testcase>
+<testcase name="User Management › TC-USER-006 — Filter users by role" classname="user-management.spec.ts" time="1.703">
+</testcase>
+<testcase name="User Management › TC-USER-007 — Filter users by active status" classname="user-management.spec.ts" time="2.347">
+</testcase>
+<testcase name="User Management › TC-USER-008 — Clear filters restores the user list" classname="user-management.spec.ts" time="2.41">
+</testcase>
+<testcase name="User Management › TC-USER-009 — Create a new user successfully" classname="user-management.spec.ts" time="3.334">
+</testcase>
+<testcase name="User Management › TC-USER-010 — Required user fields are validated" classname="user-management.spec.ts" time="2.46">
+</testcase>
+<testcase name="User Management › TC-USER-011 — Edit existing user details" classname="user-management.spec.ts" time="3.636">
+</testcase>
+<testcase name="User Management › TC-USER-012 — Deactivate and reactivate a user" classname="user-management.spec.ts" time="4.257">
+</testcase>
+<testcase name="User Management › TC-USER-013 — Non-admin cannot access User Management" classname="user-management.spec.ts" time="2.815">
+</testcase>
+</testsuite>
+</testsuites>

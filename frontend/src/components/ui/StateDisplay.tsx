@@ -41,7 +41,7 @@ export function LoadingState({
                     {message}
                 </p>
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                     Please wait while we retrieve your data.
                 </p>
             </div>
@@ -101,7 +101,7 @@ export function EmptyState({
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
                 <Inbox
                     size={34}
-                    className="text-slate-400"
+                    className="text-slate-500"
                 />
             </div>
 

@@ -161,7 +161,7 @@ const CreateTicketPage = () => {
     const inputClass = (hasError: boolean) =>
         [
             "mt-2 w-full rounded-xl border bg-white px-4 py-3",
-            "text-sm text-slate-800 placeholder:text-slate-400",
+            "text-sm text-slate-800 placeholder:text-slate-500",
             "outline-none transition duration-200",
             "focus:ring-4",
             hasError
@@ -254,7 +254,7 @@ const CreateTicketPage = () => {
                             <p className="text-sm font-medium text-slate-700">
                                 Loading ticket configuration
                             </p>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-500">
                                 Fetching available categories and priorities...
                             </p>
                         </div>
@@ -323,7 +323,7 @@ const CreateTicketPage = () => {
                                             {requiredMark}
                                         </label>
 
-                                        <span className="text-xs tabular-nums text-slate-400">
+                                        <span className="text-xs tabular-nums text-slate-500">
                                             {titleValue.length}/200
                                         </span>
                                     </div>
@@ -355,7 +355,7 @@ const CreateTicketPage = () => {
                                     ) : (
                                         <p
                                             id="ticket-title-help"
-                                            className="mt-2 text-xs text-slate-400"
+                                            className="mt-2 text-xs text-slate-500"
                                         >
                                             Enter a short, clear summary of the issue.
                                         </p>
@@ -373,7 +373,7 @@ const CreateTicketPage = () => {
                                             {requiredMark}
                                         </label>
 
-                                        <span className="text-xs tabular-nums text-slate-400">
+                                        <span className="text-xs tabular-nums text-slate-500">
                                             {descriptionValue.length.toLocaleString("en-IN")}/10,000
                                         </span>
                                     </div>
@@ -405,7 +405,7 @@ const CreateTicketPage = () => {
                                     ) : (
                                         <p
                                             id="ticket-description-help"
-                                            className="mt-2 text-xs text-slate-400"
+                                            className="mt-2 text-xs text-slate-500"
                                         >
                                             Provide enough information to help the support team investigate.
                                         </p>
@@ -548,7 +548,7 @@ const CreateTicketPage = () => {
                                         className={inputClass(false)}
                                     />
 
-                                    <p className="mt-2 text-xs text-slate-400">
+                                    <p className="mt-2 text-xs text-slate-500">
                                         Add a requested completion date if one has been agreed. Leave blank if not applicable.
                                     </p>
                                 </div>
@@ -732,7 +732,7 @@ const CreateTicketPage = () => {
                     </div>
 
                     {/* Required field note */}
-                    <p className="px-1 text-xs leading-5 text-slate-400">
+                    <p className="px-1 text-xs leading-5 text-slate-500">
                         <span className="font-semibold text-red-500">*</span>
                         {" "}Fields marked with an asterisk are required.
                     </p>

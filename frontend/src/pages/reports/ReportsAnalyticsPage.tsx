@@ -615,7 +615,7 @@ function AnalyticsPanel({
 
                                     <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
                                         {metric.value.toLocaleString("en-IN")}
-                                        <span className="ml-2 font-normal text-slate-400">
+                                        <span className="ml-2 font-normal text-slate-500">
                                             {percentage.toFixed(1)}%
                                         </span>
                                     </span>

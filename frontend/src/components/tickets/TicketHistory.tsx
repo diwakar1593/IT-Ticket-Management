@@ -133,14 +133,14 @@ const TicketHistory = ({ ticketId }: TicketHistoryProps) => {
         <div className="rounded-lg border border-dashed border-slate-300 py-10 text-center">
           <History
             size={30}
-            className="mx-auto mb-2 text-slate-400"
+            className="mx-auto mb-2 text-slate-500"
           />
 
           <p className="font-medium text-slate-600">
             No activity recorded yet
           </p>
 
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Ticket changes will appear here.
           </p>
         </div>
@@ -165,7 +165,7 @@ const TicketHistory = ({ ticketId }: TicketHistoryProps) => {
                     {formatFieldName(item.fieldName)} updated
                   </p>
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     {formatDate(item.changedAt)}
                   </span>
                 </div>
@@ -185,7 +185,7 @@ const TicketHistory = ({ ticketId }: TicketHistoryProps) => {
 
                   <ArrowRight
                     size={16}
-                    className="text-slate-400"
+                    className="text-slate-500"
                   />
 
                   <span className="rounded-md bg-blue-50 px-3 py-1.5 font-medium text-blue-700">
